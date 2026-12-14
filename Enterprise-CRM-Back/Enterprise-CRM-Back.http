@@ -1,0 +1,6 @@
+@Enterprise_CRM_Back_HostAddress = http://localhost:5054
+
+GET {{Enterprise_CRM_Back_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
