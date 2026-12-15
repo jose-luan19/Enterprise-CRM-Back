@@ -7,6 +7,7 @@
     <RootNamespace>Enterprise_CRM_Back</RootNamespace>
     <UserSecretsId>b80adb4c-c0db-40a9-a6e1-52c6d53a0c64</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <StartupObject>Enterprise_CRM_Back.Program</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
