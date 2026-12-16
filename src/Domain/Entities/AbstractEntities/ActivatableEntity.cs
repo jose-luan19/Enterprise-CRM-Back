@@ -1,10 +1,10 @@
-﻿using Domain.Interfaces;
+using Domain.Interfaces;
 
 namespace Domain.Entities.AbstractEntities
 {
     public abstract class ActivatableEntity : BaseEntity, IActivatable
     {
-        public bool IsActive { get; set; } = true;
+        public bool IsActive { get; private set; } = true;
 
         public void Activate() => IsActive = true;
 

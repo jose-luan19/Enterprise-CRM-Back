@@ -1,6 +1,6 @@
-﻿namespace Domain.Enums
+namespace Domain.Enums
 {
-    public enum CostumerTypesEnum
+    public enum CustomerTypesEnum
     {
         Individual = 1,
         Company = 2

@@ -1,16 +1,51 @@
-﻿using Domain.Entities.AbstractEntities;
+using Domain.Entities.AbstractEntities;
+using Domain.Enums;
 
 namespace Domain.Entities
 {
     public class AuditLog : BaseEntity
     {
-        public required Guid OrganizationId { get; set; }
-        public virtual Organization Organization { get; set; } = null!;
-        public required Guid UserId { get; set; }
-        public required string EntityName { get; set; }
-        public required Guid EntityId { get; set; }
-        public required string Action { get; set; }
-        public string? OldValues { get; set; }
-        public string? NewValues { get; set; }
+        public AuditLog()
+        {
+        }
+
+        public AuditLog(Guid organizationId, Guid? userId, AuditActorType actorType,
+            string entityName, Guid entityId, string action,
+            string? oldValues = null, string? newValues = null)
+        {
+            if (actorType is not AuditActorType.User and not AuditActorType.System)
+            {
+                throw new ArgumentOutOfRangeException(nameof(actorType), "Unsupported audit actor type.");
+            }
+
+            if (actorType == AuditActorType.User && (!userId.HasValue || userId == Guid.Empty))
+            {
+                throw new ArgumentException("User audit entries require a valid user ID.", nameof(userId));
+            }
+
+            if (actorType == AuditActorType.System && userId.HasValue)
+            {
+                throw new ArgumentException("System audit entries cannot have a user ID.", nameof(userId));
+            }
+
+            OrganizationId = organizationId;
+            UserId = userId;
+            ActorType = actorType;
+            EntityName = entityName;
+            EntityId = entityId;
+            Action = action;
+            OldValues = oldValues;
+            NewValues = newValues;
+        }
+
+        public Guid OrganizationId { get; private set; }
+        public virtual Organization Organization { get; private set; } = null!;
+        public Guid? UserId { get; private set; }
+        public AuditActorType ActorType { get; private set; }
+        public string EntityName { get; private set; } = null!;
+        public Guid EntityId { get; private set; }
+        public string Action { get; private set; } = null!;
+        public string? OldValues { get; private set; }
+        public string? NewValues { get; private set; }
     }
 }

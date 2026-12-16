@@ -1,11 +1,11 @@
-﻿using Domain.Entities.AbstractEntities;
+using Domain.Entities.AbstractEntities;
 
 namespace Domain.Entities
 {
     public class Organization : ActivatableEntity
     {
-        public required string Name { get; set; }
-        public string? Slug { get; set; }
-        public required string Document { get; set; }
+        public string Name { get; private set; } = null!;
+        public string? Slug { get; private set; }
+        public string Document { get; private set; } = null!;
     }
 }

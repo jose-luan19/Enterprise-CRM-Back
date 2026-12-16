@@ -1,0 +1,83 @@
+using Application.Interfaces;
+using Domain.Entities;
+using Domain.Enums;
+using Infrastructure.Identity;
+using Infrastructure.Persistence.Context;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+
+namespace IntegrationTests;
+
+public class UserForeignKeyModelTests
+{
+    [Fact]
+    public void AllCrmUserReferences_HaveRequiredForeignKeyAndRestrictDeleteBehavior()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite("Data Source=:memory:")
+            .Options;
+        using var context = new ApplicationDbContext(options, new TestActorService());
+
+        var expected = new Dictionary<string, bool>
+        {
+            [$"{nameof(OrganizationMember)}.UserId"] = true,
+            [$"{nameof(AuditLog)}.UserId"] = false,
+            [$"{nameof(Customer)}.CreatedByUserId"] = true,
+            [$"{nameof(Customer)}.DeletedByUserId"] = false,
+            [$"{nameof(Opportunity)}.AssignedToUserId"] = false,
+            [$"{nameof(Domain.Entities.Task)}.AssignedToUserId"] = false,
+            [$"{nameof(Activity)}.UserId"] = false,
+            [$"{nameof(RefreshToken)}.UserId"] = true
+        };
+
+        var userForeignKeys = context.Model.GetEntityTypes()
+            .SelectMany(entityType => entityType.GetForeignKeys())
+            .Where(foreignKey => foreignKey.PrincipalEntityType.ClrType == typeof(ApplicationUser))
+            .Where(foreignKey => expected.ContainsKey(
+                $"{foreignKey.DeclaringEntityType.ClrType.Name}.{foreignKey.Properties.Single().Name}"))
+            .ToDictionary(
+                foreignKey => $"{foreignKey.DeclaringEntityType.ClrType.Name}.{foreignKey.Properties.Single().Name}");
+
+        Assert.Equal(expected.Keys.Order(), userForeignKeys.Keys.Order());
+
+        foreach (var (key, isRequired) in expected)
+        {
+            Assert.Equal(DeleteBehavior.Restrict, userForeignKeys[key].DeleteBehavior);
+            Assert.Equal(isRequired, userForeignKeys[key].IsRequired);
+        }
+    }
+
+    [Fact]
+    public void AuditActorConstraint_AndOrganizationMemberUniqueIndex_AreConfigured()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite("Data Source=:memory:")
+            .Options;
+        using var context = new ApplicationDbContext(options, new TestActorService());
+
+        var designTimeModel = context.GetService<IDesignTimeModel>().Model;
+        var auditLogType = designTimeModel.FindEntityType(typeof(AuditLog))!;
+        var checkConstraint = auditLogType.GetCheckConstraints()
+            .Single(constraint => constraint.Name == "CK_AuditLog_ActorType_UserId");
+
+        Assert.Contains("ActorType] = 1", checkConstraint.Sql);
+        Assert.Contains("UserId] IS NOT NULL", checkConstraint.Sql);
+        Assert.Contains("ActorType] = 2", checkConstraint.Sql);
+        Assert.Contains("UserId] IS NULL", checkConstraint.Sql);
+
+        var memberType = context.Model.FindEntityType(typeof(OrganizationMember))!;
+        var uniqueIndex = memberType.GetIndexes().Single(index => index.IsUnique);
+
+        Assert.Equal(
+            [nameof(OrganizationMember.OrganizationId), nameof(OrganizationMember.UserId)],
+            uniqueIndex.Properties.Select(property => property.Name));
+    }
+
+    private sealed class TestActorService : ICurrentActorService
+    {
+        public OperationActor GetRequiredActor() => new(AuditActorType.System, null);
+
+        public IDisposable UseSystemActor() => throw new NotSupportedException();
+    }
+}
