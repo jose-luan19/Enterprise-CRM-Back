@@ -1,4 +1,6 @@
-﻿namespace Domain.Entities
+﻿using Domain.Entities.AbstractEntities;
+
+namespace Domain.Entities
 {
     public class PipelineStage : ActivatableEntity
     {

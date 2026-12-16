@@ -1,16 +1,16 @@
 <Solution>
-  <Project Path="Application/Application.csproj" Id="b09eedbb-a2c8-4528-8d24-4abaf3ff08f7">
-    <BuildDependency Project="Domain/Domain.csproj" />
+  <Project Path="src/Application/Application.csproj" Id="b09eedbb-a2c8-4528-8d24-4abaf3ff08f7">
+    <BuildDependency Project="src/Domain/Domain.csproj" />
   </Project>
-  <Project Path="Domain/Domain.csproj" Id="5b82b6de-a357-4384-8003-ecb03821865e" />
-  <Project Path="Enterprise-CRM-Back/Enterprise-CRM-Back.API.csproj">
-    <BuildDependency Project="Application/Application.csproj" />
-    <BuildDependency Project="Infrastructure/Infrastructure.csproj" />
+  <Project Path="src/Domain/Domain.csproj" Id="5b82b6de-a357-4384-8003-ecb03821865e" />
+  <Project Path="src/Enterprise-CRM-Back/Enterprise-CRM-Back.API.csproj">
+    <BuildDependency Project="src/Application/Application.csproj" />
+    <BuildDependency Project="src/Infrastructure/Infrastructure.csproj" />
   </Project>
-  <Project Path="Infrastructure/Infrastructure.csproj" Id="cb0fa9ee-473f-4b01-9a73-ca6e5bfc3aa9">
-    <BuildDependency Project="Application/Application.csproj" />
-    <BuildDependency Project="Domain/Domain.csproj" />
+  <Project Path="src/Infrastructure/Infrastructure.csproj" Id="cb0fa9ee-473f-4b01-9a73-ca6e5bfc3aa9">
+    <BuildDependency Project="src/Application/Application.csproj" />
+    <BuildDependency Project="src/Domain/Domain.csproj" />
   </Project>
-  <Project Path="IntegrationTests/IntegrationTests.csproj" Id="30c4d918-e306-4f16-92b2-a7fcee4374cf" />
-  <Project Path="UnitTests/UnitTests.csproj" Id="7dd9971c-6ddf-41f4-b5f9-104c005f9837" />
+  <Project Path="tests/IntegrationTests/IntegrationTests.csproj" Id="30c4d918-e306-4f16-92b2-a7fcee4374cf" />
+  <Project Path="tests/UnitTests/UnitTests.csproj" Id="7dd9971c-6ddf-41f4-b5f9-104c005f9837" />
 </Solution>
