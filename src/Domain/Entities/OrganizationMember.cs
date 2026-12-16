@@ -1,16 +1,45 @@
-﻿using Domain.Entities.AbstractEntities;
+using Domain.Entities.AbstractEntities;
 using Domain.Enums;
 
 namespace Domain.Entities
 {
     public class OrganizationMember : BaseEntity
     {
-        public required Guid OrganizationId { get; set; }
-        public virtual Organization Organization { get; set; } = null!;
-        public required Guid UserId { get; set; }
-        public required MembershipStatusEnum Status { get; set; }
-        public required RolesEnum Role { get; set; }
-        public DateTime JoinedAt { get; set; }
+        public OrganizationMember()
+        {
+        }
+
+        public OrganizationMember(Guid organizationId, Guid userId, RolesEnum role, DateTime joinedAtUtc)
+        {
+            OrganizationId = organizationId;
+            UserId = userId;
+            Role = role;
+            Status = MembershipStatusEnum.Active;
+            JoinedAt = joinedAtUtc;
+        }
+
+        public Guid OrganizationId { get; private set; }
+        public virtual Organization Organization { get; private set; } = null!;
+        public Guid UserId { get; private set; }
+        public MembershipStatusEnum Status { get; private set; }
+        public RolesEnum Role { get; private set; }
+        public DateTime? JoinedAt { get; private set; }
+
+        public void Activate()
+        {
+            JoinedAt ??= DateTime.UtcNow;
+            Status = MembershipStatusEnum.Active;
+        }
+
+        public void Suspend()
+        {
+            Status = MembershipStatusEnum.Suspended;
+        }
+
+        public void Remove()
+        {
+            Status = MembershipStatusEnum.Removed;
+        }
 
     }
 }
