@@ -1,10 +1,9 @@
 using Domain.Entities.AbstractEntities;
 using Domain.Enums;
-using Domain.Interfaces;
 
 namespace Domain.Entities
 {
-    public class Customer : ActivatableEntity, ISoftDeletable
+    public class Customer : SoftDeletableEntity
     {
         public Customer()
         {
@@ -33,33 +32,5 @@ namespace Domain.Entities
         public Guid CreatedByUserId { get; private set; }
         public CustomerTypesEnum Type { get; private set; }
         public CustomerStatusEnum Status { get; private set; }
-        public bool IsDeleted { get; private set; }
-        public DateTime? DeletedAt { get; private set; }
-        public Guid? DeletedByUserId { get; private set; }
-
-        public void SoftDelete(DateTime deletedAtUtc, Guid? deletedByUserId)
-        {
-            if (IsDeleted)
-            {
-                return;
-            }
-
-            IsDeleted = true;
-            DeletedAt = deletedAtUtc;
-            DeletedByUserId = deletedByUserId;
-            UpdatedAt = deletedAtUtc;
-        }
-
-        public void Restore()
-        {
-            if (!IsDeleted)
-            {
-                return;
-            }
-
-            IsDeleted = false;
-            DeletedAt = null;
-            DeletedByUserId = null;
-        }
     }
 }

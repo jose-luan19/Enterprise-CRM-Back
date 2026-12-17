@@ -2,6 +2,7 @@ using Application.Interfaces;
 using Domain.Entities;
 using Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
+using Task = System.Threading.Tasks.Task;
 
 namespace Infrastructure.Persistence.Repositories;
 
@@ -14,7 +15,7 @@ public sealed class OrganizationMemberRepository : IOrganizationMemberRepository
         _context = context;
     }
 
-    public System.Threading.Tasks.Task<OrganizationMember?> GetByOrganizationAndUserAsync(
+    public Task<OrganizationMember?> GetByOrganizationAndUserAsync(
         Guid organizationId,
         Guid userId,
         CancellationToken cancellationToken)
@@ -29,7 +30,7 @@ public sealed class OrganizationMemberRepository : IOrganizationMemberRepository
         _context.OrganizationMembers.Add(member);
     }
 
-    public System.Threading.Tasks.Task SaveChangesAsync(CancellationToken cancellationToken)
+    public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         return _context.SaveChangesAsync(cancellationToken);
     }

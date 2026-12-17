@@ -1,7 +1,5 @@
 using Application.Interfaces;
 using Domain.Entities;
-using Domain.Entities.AbstractEntities;
-using Domain.Interfaces;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Conventions;
 using Microsoft.AspNetCore.Identity;
@@ -71,94 +69,33 @@ namespace Infrastructure.Persistence.Context
 
         public override int SaveChanges()
         {
-            PrepareDeleteOperations();
+            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
             return base.SaveChanges();
         }
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            PrepareDeleteOperations();
+            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            PrepareDeleteOperations();
+            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
             return base.SaveChangesAsync(cancellationToken);
         }
 
         public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,
             CancellationToken cancellationToken = default)
         {
-            PrepareDeleteOperations();
+            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
             return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
-        private void PrepareDeleteOperations()
+        private ICurrentActorService GetRequiredActorService()
         {
-            var modifiedAuditLog = ChangeTracker.Entries<AuditLog>()
-                .FirstOrDefault(entry => entry.State == EntityState.Modified);
-
-            if (modifiedAuditLog is not null)
-            {
-                throw new InvalidOperationException(
-                    "Audit log records cannot be modified by normal application operations.");
-            }
-
-            var deletedEntries = ChangeTracker.Entries()
-                .Where(entry => entry.State == EntityState.Deleted)
-                .ToList();
-
-            foreach (var entry in deletedEntries)
-            {
-                if (entry.Entity is ISoftDeletable softDeletable)
-                {
-                    var actor = (_currentActorService ?? throw new InvalidOperationException(
-                        "An actor service is required to audit soft deletions."))
-                        .GetRequiredActor();
-                    var deletedAt = DateTime.UtcNow;
-                    var organizationId = GetOrganizationId(entry.Entity);
-
-                    softDeletable.SoftDelete(deletedAt, actor.UserId);
-                    entry.State = EntityState.Modified;
-                    AuditLogs.Add(new AuditLog(
-                        organizationId,
-                        actor.UserId,
-                        actor.Type,
-                        entry.Entity.GetType().Name,
-                        GetEntityId(entry.Entity),
-                        "SoftDeleted"));
-                }
-                else if (entry.Entity is RefreshToken)
-                {
-                    continue;
-                }
-                else
-                {
-                    throw new InvalidOperationException(
-                        $"Physical deletion of '{entry.Entity.GetType().Name}' is not allowed by the application deletion policy.");
-                }
-            }
-        }
-
-        private static Guid GetOrganizationId(object entity)
-        {
-            return entity switch
-            {
-                Customer customer => customer.OrganizationId,
-                Opportunity opportunity => opportunity.OrganizationId,
-                Domain.Entities.Task task => task.OrganizationId,
-                _ => throw new InvalidOperationException(
-                    $"Soft-deletable entity '{entity.GetType().Name}' has no organization audit mapping.")
-            };
-        }
-
-        private static Guid GetEntityId(object entity)
-        {
-            return entity is BaseEntity baseEntity
-                ? baseEntity.Id
-                : throw new InvalidOperationException(
-                    $"Soft-deletable entity '{entity.GetType().Name}' has no base entity identifier.");
+            return _currentActorService ?? throw new InvalidOperationException(
+                "An actor service is required to audit soft deletions.");
         }
     }
 }

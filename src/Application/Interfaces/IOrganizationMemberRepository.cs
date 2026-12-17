@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Task = System.Threading.Tasks.Task;
 
 namespace Application.Interfaces;
 
@@ -11,5 +12,5 @@ public interface IOrganizationMemberRepository
 
     void Add(OrganizationMember member);
 
-    System.Threading.Tasks.Task SaveChangesAsync(CancellationToken cancellationToken);
+    Task SaveChangesAsync(CancellationToken cancellationToken);
 }
