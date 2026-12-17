@@ -1,4 +1,5 @@
 using Application.Interfaces;
+using Application.Models.User;
 using Domain.Enums;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Queries;
@@ -33,7 +34,7 @@ public class SqlServerHistoricalQueryTranslationTests
     private sealed class TestActorService : ICurrentActorService
     {
         public OperationActor GetRequiredActor() =>
-            new(AuditActorType.System, null);
+            new(AuditActorTypesEnum.System, null);
 
         public IDisposable UseSystemActor() => throw new NotSupportedException();
     }

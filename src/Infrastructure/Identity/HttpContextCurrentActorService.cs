@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Application.Interfaces;
+using Application.Models.User;
 using Domain.Enums;
 using Microsoft.AspNetCore.Http;
 
@@ -38,13 +39,13 @@ public sealed class HttpContextCurrentActorService : ICurrentActorService
                 "The authenticated user does not have a valid GUID identifier for audit logging.");
         }
 
-        return new OperationActor(AuditActorType.User, userId);
+        return new OperationActor(AuditActorTypesEnum.User, userId);
     }
 
     public IDisposable UseSystemActor()
     {
         var previousActor = _explicitActor.Value;
-        _explicitActor.Value = new OperationActor(AuditActorType.System, null);
+        _explicitActor.Value = new OperationActor(AuditActorTypesEnum.System, null);
         return new ActorScope(_explicitActor, previousActor);
     }
 

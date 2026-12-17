@@ -69,33 +69,27 @@ namespace Infrastructure.Persistence.Context
 
         public override int SaveChanges()
         {
-            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
+            DatabaseConventions.PrepareDeleteOperations(_currentActorService, this);
             return base.SaveChanges();
         }
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
+            DatabaseConventions.PrepareDeleteOperations(_currentActorService, this);
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
+            DatabaseConventions.PrepareDeleteOperations(_currentActorService, this);
             return base.SaveChangesAsync(cancellationToken);
         }
 
         public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,
             CancellationToken cancellationToken = default)
         {
-            DatabaseConventions.PrepareDeleteOperations(GetRequiredActorService(), this);
+            DatabaseConventions.PrepareDeleteOperations(_currentActorService, this);
             return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-        }
-
-        private ICurrentActorService GetRequiredActorService()
-        {
-            return _currentActorService ?? throw new InvalidOperationException(
-                "An actor service is required to audit soft deletions.");
         }
     }
 }

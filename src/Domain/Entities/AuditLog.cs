@@ -9,21 +9,21 @@ namespace Domain.Entities
         {
         }
 
-        public AuditLog(Guid organizationId, Guid? userId, AuditActorType actorType,
+        public AuditLog(Guid organizationId, Guid? userId, AuditActorTypesEnum actorType,
             string entityName, Guid entityId, string action,
             string? oldValues = null, string? newValues = null)
         {
-            if (actorType is not AuditActorType.User and not AuditActorType.System)
+            if (actorType is not AuditActorTypesEnum.User and not AuditActorTypesEnum.System)
             {
                 throw new ArgumentOutOfRangeException(nameof(actorType), "Unsupported audit actor type.");
             }
 
-            if (actorType == AuditActorType.User && (!userId.HasValue || userId == Guid.Empty))
+            if (actorType == AuditActorTypesEnum.User && (!userId.HasValue || userId == Guid.Empty))
             {
                 throw new ArgumentException("User audit entries require a valid user ID.", nameof(userId));
             }
 
-            if (actorType == AuditActorType.System && userId.HasValue)
+            if (actorType == AuditActorTypesEnum.System && userId.HasValue)
             {
                 throw new ArgumentException("System audit entries cannot have a user ID.", nameof(userId));
             }
@@ -41,7 +41,7 @@ namespace Domain.Entities
         public Guid OrganizationId { get; private set; }
         public virtual Organization Organization { get; private set; } = null!;
         public Guid? UserId { get; private set; }
-        public AuditActorType ActorType { get; private set; }
+        public AuditActorTypesEnum ActorType { get; private set; }
         public string EntityName { get; private set; } = null!;
         public Guid EntityId { get; private set; }
         public string Action { get; private set; } = null!;

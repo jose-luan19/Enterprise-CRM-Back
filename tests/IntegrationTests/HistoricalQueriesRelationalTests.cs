@@ -7,6 +7,7 @@ using Infrastructure.Persistence.Queries;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using SystemTask = System.Threading.Tasks.Task;
+using Application.Models.User;
 
 namespace IntegrationTests;
 
@@ -124,7 +125,7 @@ public class HistoricalQueriesRelationalTests
     private sealed class TestCurrentActorService : ICurrentActorService
     {
         public OperationActor GetRequiredActor() =>
-            new(AuditActorType.System, null);
+            new(AuditActorTypesEnum.System, null);
 
         public IDisposable UseSystemActor() => throw new NotSupportedException();
     }

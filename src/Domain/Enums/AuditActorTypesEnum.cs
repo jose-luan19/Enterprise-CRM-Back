@@ -1,6 +1,6 @@
 namespace Domain.Enums;
 
-public enum AuditActorType
+public enum AuditActorTypesEnum
 {
     User = 1,
     System = 2

@@ -74,7 +74,7 @@ public static class DatabaseConventions
             .HasQueryFilter("TaskSoftDelete", task => !task.IsDeleted);
     }
 
-    public static void PrepareDeleteOperations(ICurrentActorService currentActorService, ApplicationDbContext context)
+    public static void PrepareDeleteOperations(ICurrentActorService? currentActorService, ApplicationDbContext context)
     {
         var modifiedAuditLog = context.ChangeTracker.Entries<AuditLog>()
             .FirstOrDefault(entry => entry.State == EntityState.Modified);
@@ -93,6 +93,11 @@ public static class DatabaseConventions
         {
             if (entry.Entity is ISoftDeletable softDeletable)
             {
+                if (currentActorService is null)
+                {
+                    throw new InvalidOperationException(
+                        "An actor service is required to audit soft deletions.");
+                }
                 var actor = currentActorService.GetRequiredActor();
                 var deletedAt = DateTime.UtcNow;
                 var organizationId = GetOrganizationId(entry.Entity);

@@ -1,4 +1,5 @@
 using Application.Interfaces;
+using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Identity;
@@ -34,7 +35,7 @@ public class SoftDeleteIntegrationTests
 
         var auditLog = await context.AuditLogs.SingleAsync();
         Assert.Equal(customer.DeletedByUserId, auditLog.UserId);
-        Assert.Equal(AuditActorType.User, auditLog.ActorType);
+        Assert.Equal(AuditActorTypesEnum.User, auditLog.ActorType);
         Assert.Equal(nameof(Customer), auditLog.EntityName);
         Assert.Equal(customer.Id, auditLog.EntityId);
         Assert.Equal("SoftDeleted", auditLog.Action);
@@ -68,7 +69,7 @@ public class SoftDeleteIntegrationTests
 
         using (actorService.UseSystemActor())
         {
-            Assert.Equal(AuditActorType.System, actorService.GetRequiredActor().Type);
+            Assert.Equal(AuditActorTypesEnum.System, actorService.GetRequiredActor().Type);
             Assert.Null(actorService.GetRequiredActor().UserId);
         }
 
@@ -77,7 +78,7 @@ public class SoftDeleteIntegrationTests
             [new Claim("sub", userId.ToString())], "test-authentication"));
 
         var userActor = actorService.GetRequiredActor();
-        Assert.Equal(AuditActorType.User, userActor.Type);
+        Assert.Equal(AuditActorTypesEnum.User, userActor.Type);
         Assert.Equal(userId, userActor.UserId);
     }
 
@@ -85,7 +86,7 @@ public class SoftDeleteIntegrationTests
     public async SystemTask SystemActor_Is_Recorded_Without_FakeUserId()
     {
         await using var context = CreateContext(
-            new OperationActor(AuditActorType.System, null));
+            new OperationActor(AuditActorTypesEnum.System, null));
         var customer = new Customer(
             Guid.NewGuid(), "System", "789", "system@test.com", "222",
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
@@ -96,7 +97,7 @@ public class SoftDeleteIntegrationTests
         await context.SaveChangesAsync();
 
         var auditLog = await context.AuditLogs.SingleAsync();
-        Assert.Equal(AuditActorType.System, auditLog.ActorType);
+        Assert.Equal(AuditActorTypesEnum.System, auditLog.ActorType);
         Assert.Null(auditLog.UserId);
         Assert.Null(customer.DeletedByUserId);
     }
@@ -130,7 +131,6 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), "Inactive", "456", "inactive@test.com", "111",
             Guid.NewGuid(), CustomerTypesEnum.Individual, CustomerStatusEnum.Inactive);
 
-        customer.Deactivate();
         context.Customers.Add(customer);
         await context.SaveChangesAsync();
 
@@ -178,7 +178,7 @@ public class SoftDeleteIntegrationTests
     {
         await using var context = CreateContext(Guid.NewGuid());
         var auditLog = new AuditLog(
-            Guid.NewGuid(), Guid.NewGuid(), AuditActorType.User,
+            Guid.NewGuid(), Guid.NewGuid(), AuditActorTypesEnum.User,
             nameof(Customer), Guid.NewGuid(), "Updated");
 
         context.AuditLogs.Add(auditLog);
@@ -195,7 +195,7 @@ public class SoftDeleteIntegrationTests
     {
         await using var context = CreateContext(Guid.NewGuid());
         var auditLog = new AuditLog(
-            Guid.NewGuid(), Guid.NewGuid(), AuditActorType.User,
+            Guid.NewGuid(), Guid.NewGuid(), AuditActorTypesEnum.User,
             nameof(Customer), Guid.NewGuid(), "Updated");
 
         context.AuditLogs.Add(auditLog);
@@ -225,7 +225,7 @@ public class SoftDeleteIntegrationTests
 
     private static ApplicationDbContext CreateContext(Guid userId)
     {
-        return CreateContext(new OperationActor(AuditActorType.User, userId));
+        return CreateContext(new OperationActor(AuditActorTypesEnum.User, userId));
     }
 
     private static ApplicationDbContext CreateContext(OperationActor actor)
