@@ -12,19 +12,23 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Enterprise-CRM-Back/Enterprise-CRM-Back.csproj","Enterprise-CRM-Back/"]
-RUN dotnet restore "./Enterprise-CRM-Back/Enterprise-CRM-Back.csproj"
+COPY ["Directory.Build.props","."]
+COPY ["src/Enterprise-CRM-Back/Enterprise-CRM-Back.API.csproj","src/Enterprise-CRM-Back/"]
+COPY ["src/Application/Application.csproj","src/Application/"]
+COPY ["src/Domain/Domain.csproj","src/Domain/"]
+COPY ["src/Infrastructure/Infrastructure.csproj","src/Infrastructure/"]
+RUN dotnet restore "./src/Enterprise-CRM-Back/Enterprise-CRM-Back.API.csproj"
 COPY . .
-WORKDIR "/src/Enterprise-CRM-Back"
-RUN dotnet build "./Enterprise-CRM-Back.csproj" -c $BUILD_CONFIGURATION -o /app/build
+WORKDIR "/src/src/Enterprise-CRM-Back"
+RUN dotnet build "./Enterprise-CRM-Back.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # Esta fase é usada para publicar o projeto de serviço a ser copiado para a fase final
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Enterprise-CRM-Back.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./Enterprise-CRM-Back.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # Esta fase é usada na produção ou quando executada no VS no modo normal (padrão quando não está usando a configuração de Depuração)
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "Enterprise-CRM-Back.dll"]
+ENTRYPOINT ["dotnet", "Enterprise-CRM-Back.API.dll"]
