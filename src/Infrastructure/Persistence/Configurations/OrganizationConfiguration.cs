@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,5 +11,9 @@ public sealed class OrganizationConfiguration : IEntityTypeConfiguration<Organiz
     {
         builder.ToTable(nameof(Organization));
         builder.HasKey(organization => organization.Id);
+
+        builder.Property(organization => organization.Status)
+            .HasConversion<int>()
+            .HasDefaultValue(OrganizationStatusEnum.Active);
     }
 }

@@ -6,28 +6,44 @@ namespace UnitTests;
 public class SoftDeleteAndStatusTests
 {
     [Fact]
-    public void Customer_SoftDelete_Preserves_IsActive_Separately()
+    public void Customer_SoftDelete_Captures_And_Restores_AuditData()
     {
         var customer = new Customer(
             Guid.NewGuid(), "Acme", "123", "acme@test.com", "555",
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
+        var deletedAt = DateTime.UtcNow;
+        var deletedByUserId = Guid.NewGuid();
 
-        customer.Deactivate();
-
-        Assert.False(customer.IsActive);
-        Assert.False(customer.IsDeleted);
-
-        customer.SoftDelete(DateTime.UtcNow, Guid.NewGuid());
+        customer.SoftDelete(deletedAt, deletedByUserId);
 
         Assert.True(customer.IsDeleted);
-        Assert.False(customer.IsActive);
+        Assert.Equal(deletedAt, customer.DeletedAt);
+        Assert.Equal(deletedByUserId, customer.DeletedByUserId);
 
         customer.Restore();
 
         Assert.False(customer.IsDeleted);
         Assert.Null(customer.DeletedAt);
         Assert.Null(customer.DeletedByUserId);
-        Assert.False(customer.IsActive);
+    }
+
+    [Fact]
+    public void Organization_Status_Distinguishes_Suspension_And_Closure()
+    {
+        var organization = new Organization();
+
+        Assert.Equal(OrganizationStatusEnum.Active, organization.Status);
+
+        organization.Suspend();
+        Assert.Equal(OrganizationStatusEnum.Suspended, organization.Status);
+
+        organization.Activate();
+        Assert.Equal(OrganizationStatusEnum.Active, organization.Status);
+
+        organization.Close();
+        Assert.Equal(OrganizationStatusEnum.Closed, organization.Status);
+        Assert.Throws<InvalidOperationException>(organization.Activate);
+        Assert.Throws<InvalidOperationException>(organization.Suspend);
     }
 
     [Fact]
