@@ -10,7 +10,7 @@ public interface IOrganizationMemberRepository
         Guid userId,
         CancellationToken cancellationToken);
 
-    void Add(OrganizationMember member);
+    Task<bool> TryAddAsync(OrganizationMember member, CancellationToken cancellationToken);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

@@ -1,9 +1,7 @@
 using Application.Interfaces;
-using Application.UseCases;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Repositories;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,12 +14,17 @@ public static class ConfigurationDependency
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        #region Database
         services.AddHttpContextAccessor();
-        services.AddScoped<ICurrentActorService, HttpContextCurrentActorService>();
-        services.AddScoped<IOrganizationMemberRepository, OrganizationMemberRepository>();
-        services.AddScoped<JoinOrganizationMemberUseCase>();
 
+        #region Repositories
+        services.AddScoped<IOrganizationMemberRepository, OrganizationMemberRepository>();
+        #endregion
+
+        #region Services
+        services.AddScoped<ICurrentActorService, HttpContextCurrentActorService>();
+        #endregion
+
+        #region Database
         services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(
                     configuration.GetConnectionString("DefaultConnection")
