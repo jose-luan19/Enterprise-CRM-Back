@@ -1,9 +1,11 @@
 using Application.Interfaces;
 using Domain.Entities;
 using Domain.Enums;
+using Infrastructure.Auditing;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Identity;
-using Infrastructure.Persistence.Queries;
+using Infrastructure.Persistence.Extensions;
+using Infrastructure.Persistence.Interceptors;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using SystemTask = System.Threading.Tasks.Task;
@@ -60,6 +62,7 @@ public class HistoricalQueriesRelationalTests
             setupContext.Activities.Add(activity);
             SetValue(setupContext, activity, nameof(Activity.OrganizationId), organization.Id);
             SetValue(setupContext, activity, nameof(Activity.CustomerId), customer.Id);
+            SetValue(setupContext, activity, nameof(Activity.UserId), creatorUserId);
             SetValue(setupContext, activity, nameof(Activity.Type), ActivityTypesEnum.Call);
             SetValue(setupContext, activity, nameof(Activity.Subject), "Historical call");
             SetValue(setupContext, activity, nameof(Activity.OccurredAt), DateTime.UtcNow);
@@ -106,11 +109,13 @@ public class HistoricalQueriesRelationalTests
 
     private static ApplicationDbContext CreateContext(SqliteConnection connection)
     {
+        var actorService = new TestCurrentActorService();
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlite(connection)
+            .AddInterceptors(new AuditSaveChangesInterceptor(actorService, new RequestAuditContext()))
             .Options;
 
-        return new ApplicationDbContext(options, new TestCurrentActorService());
+        return new ApplicationDbContext(options, actorService);
     }
 
     private static void SetValue<TEntity, TValue>(

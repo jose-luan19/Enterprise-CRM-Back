@@ -2,7 +2,7 @@ using Application.Interfaces;
 using Application.Models.User;
 using Domain.Enums;
 using Infrastructure.Persistence.Context;
-using Infrastructure.Persistence.Queries;
+using Infrastructure.Persistence.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace IntegrationTests;

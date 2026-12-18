@@ -5,6 +5,7 @@ using Domain.Entities.AbstractEntities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Infrastructure.Auditing;
+using Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -50,7 +51,7 @@ public sealed class AuditSaveChangesInterceptor : SaveChangesInterceptor
 
         context.ChangeTracker.DetectChanges();
         var auditCandidates = context.ChangeTracker.Entries()
-            .Where(entry => entry.Entity is BaseEntity and not AuditLog)
+            .Where(entry => entry.Entity is BaseEntity and not AuditLog and not RefreshToken)
             .Select(CreateCandidate)
             .Where(candidate => candidate is not null)
             .Select(candidate => candidate!)

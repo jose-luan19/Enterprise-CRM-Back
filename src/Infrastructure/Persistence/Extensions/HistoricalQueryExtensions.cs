@@ -1,7 +1,7 @@
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Persistence.Queries;
+namespace Infrastructure.Persistence.Extensions;
 
 public static class HistoricalQueryExtensions
 {

@@ -2,8 +2,10 @@ using Application.Interfaces;
 using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
+using Infrastructure.Auditing;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Context;
+using Infrastructure.Persistence.Interceptors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -34,16 +36,15 @@ public class SoftDeleteIntegrationTests
         Assert.Equal(DateTimeKind.Utc, customer.DeletedAt.Value.Kind);
         Assert.Empty(await context.Customers.ToListAsync());
 
-        var auditLog = await context.AuditLogs.SingleAsync();
+        var auditLog = await context.AuditLogs.SingleAsync(log => log.Action == "SoftDeleted");
         Assert.Equal(customer.DeletedByUserId, auditLog.UserId);
         Assert.Equal(AuditActorTypesEnum.User, auditLog.ActorType);
         Assert.Equal(nameof(Customer), auditLog.EntityName);
         Assert.Equal(customer.Id, auditLog.EntityId);
-        Assert.Equal("SoftDeleted", auditLog.Action);
         Assert.Equal(customer.OrganizationId, auditLog.OrganizationId);
 
         await context.SaveChangesAsync();
-        Assert.Single(await context.AuditLogs.ToListAsync());
+        Assert.Equal(2, await context.AuditLogs.CountAsync());
 
         var deleted = await context.Customers
             .IgnoreQueryFilters()
@@ -55,7 +56,7 @@ public class SoftDeleteIntegrationTests
         await context.SaveChangesAsync();
 
         Assert.Single(await context.Customers.ToListAsync());
-        Assert.Equal(2, await context.AuditLogs.CountAsync());
+        Assert.Equal(3, await context.AuditLogs.CountAsync());
 
         var restoreAuditLog = await context.AuditLogs.SingleAsync(log => log.Action == "Restored");
         Assert.Equal(actorUserId, restoreAuditLog.UserId);
@@ -105,7 +106,7 @@ public class SoftDeleteIntegrationTests
         context.Customers.Remove(customer);
         await context.SaveChangesAsync();
 
-        var auditLog = await context.AuditLogs.SingleAsync();
+        var auditLog = await context.AuditLogs.SingleAsync(log => log.Action == "SoftDeleted");
         Assert.Equal(AuditActorTypesEnum.System, auditLog.ActorType);
         Assert.Null(auditLog.UserId);
         Assert.Null(customer.DeletedByUserId);
@@ -239,11 +240,13 @@ public class SoftDeleteIntegrationTests
 
     private static ApplicationDbContext CreateContext(OperationActor actor)
     {
+        var actorService = new TestCurrentActorService(actor);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
+            .AddInterceptors(new AuditSaveChangesInterceptor(actorService, new RequestAuditContext()))
             .Options;
 
-        return new ApplicationDbContext(options, new TestCurrentActorService(actor));
+        return new ApplicationDbContext(options, actorService);
     }
 
     private static ApplicationDbContext CreateContextWithoutActor()
