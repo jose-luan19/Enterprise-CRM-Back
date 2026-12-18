@@ -99,10 +99,9 @@ public static class DatabaseConventions
                         "An actor service is required to audit soft deletions.");
                 }
                 var actor = currentActorService.GetRequiredActor();
-                var deletedAt = DateTime.UtcNow;
                 var organizationId = GetOrganizationId(entry.Entity);
 
-                softDeletable.SoftDelete(deletedAt, actor.UserId);
+                softDeletable.SoftDelete(actor.UserId);
                 entry.State = EntityState.Modified;
                 context.AuditLogs.Add(new AuditLog(
                     organizationId,
@@ -121,6 +120,43 @@ public static class DatabaseConventions
                 throw new InvalidOperationException(
                     $"Physical deletion of '{entry.Entity.GetType().Name}' is not allowed by the application deletion policy.");
             }
+        }
+
+        var restoredEntries = context.ChangeTracker.Entries()
+            .Where(entry => entry.State == EntityState.Modified &&
+                            entry.Entity is ISoftDeletable &&
+                            Equals(entry.Property(nameof(ISoftDeletable.IsDeleted)).OriginalValue, true) &&
+                            Equals(entry.Property(nameof(ISoftDeletable.IsDeleted)).CurrentValue, false))
+            .ToList();
+
+        foreach (var entry in restoredEntries)
+        {
+            var entityName = entry.Entity.GetType().Name;
+            var entityId = GetEntityId(entry.Entity);
+            var restoreAuditAlreadyPending = context.ChangeTracker.Entries<AuditLog>()
+                .Any(auditEntry => auditEntry.State == EntityState.Added &&
+                                   auditEntry.Entity.Action == "Restored" &&
+                                   auditEntry.Entity.EntityName == entityName &&
+                                   auditEntry.Entity.EntityId == entityId);
+            if (restoreAuditAlreadyPending)
+            {
+                continue;
+            }
+
+            if (currentActorService is null)
+            {
+                throw new InvalidOperationException(
+                    "An actor service is required to audit soft-deleted entity restorations.");
+            }
+
+            var actor = currentActorService.GetRequiredActor();
+            context.AuditLogs.Add(new AuditLog(
+                GetOrganizationId(entry.Entity),
+                actor.UserId,
+                actor.Type,
+                entityName,
+                entityId,
+                "Restored"));
         }
     }
 

@@ -6,6 +6,6 @@ public interface ISoftDeletable
     DateTime? DeletedAt { get; }
     Guid? DeletedByUserId { get; }
 
-    void SoftDelete(DateTime deletedAtUtc, Guid? deletedByUserId);
+    void SoftDelete(Guid? deletedByUserId);
     void Restore();
 }

@@ -11,13 +11,12 @@ public class SoftDeleteAndStatusTests
         var customer = new Customer(
             Guid.NewGuid(), "Acme", "123", "acme@test.com", "555",
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
-        var deletedAt = DateTime.UtcNow;
         var deletedByUserId = Guid.NewGuid();
 
-        customer.SoftDelete(deletedAt, deletedByUserId);
+        customer.SoftDelete(deletedByUserId);
 
         Assert.True(customer.IsDeleted);
-        Assert.Equal(deletedAt, customer.DeletedAt);
+        Assert.Equal(DateTimeKind.Utc, customer.DeletedAt!.Value.Kind);
         Assert.Equal(deletedByUserId, customer.DeletedByUserId);
 
         customer.Restore();

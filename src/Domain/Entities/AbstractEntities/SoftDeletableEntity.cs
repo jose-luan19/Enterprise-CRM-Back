@@ -8,12 +8,13 @@ public abstract class SoftDeletableEntity : BaseEntity, ISoftDeletable
     public DateTime? DeletedAt { get; private set; }
     public Guid? DeletedByUserId { get; private set; }
 
-    public void SoftDelete(DateTime deletedAtUtc, Guid? deletedByUserId)
+    public void SoftDelete(Guid? deletedByUserId)
     {
         if (IsDeleted)
         {
             return;
         }
+        DateTime deletedAtUtc = DateTime.UtcNow;
 
         IsDeleted = true;
         DeletedAt = deletedAtUtc;
@@ -31,5 +32,6 @@ public abstract class SoftDeletableEntity : BaseEntity, ISoftDeletable
         IsDeleted = false;
         DeletedAt = null;
         DeletedByUserId = null;
+        UpdatedAt = DateTime.UtcNow;
     }
 }

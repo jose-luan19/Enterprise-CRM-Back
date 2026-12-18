@@ -16,7 +16,8 @@ public class SoftDeleteIntegrationTests
     [Fact]
     public async SystemTask Customer_Delete_Is_SoftAnd_Hidden_But_AdministrativelyRecoverable()
     {
-        await using var context = CreateContext(Guid.NewGuid());
+        var actorUserId = Guid.NewGuid();
+        await using var context = CreateContext(actorUserId);
         var customer = new Customer(
             Guid.NewGuid(), "Acme", "123", "acme@test.com", "555",
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
@@ -54,6 +55,14 @@ public class SoftDeleteIntegrationTests
         await context.SaveChangesAsync();
 
         Assert.Single(await context.Customers.ToListAsync());
+        Assert.Equal(2, await context.AuditLogs.CountAsync());
+
+        var restoreAuditLog = await context.AuditLogs.SingleAsync(log => log.Action == "Restored");
+        Assert.Equal(actorUserId, restoreAuditLog.UserId);
+        Assert.Equal(AuditActorTypesEnum.User, restoreAuditLog.ActorType);
+        Assert.Equal(nameof(Customer), restoreAuditLog.EntityName);
+        Assert.Equal(customer.Id, restoreAuditLog.EntityId);
+        Assert.Equal(customer.OrganizationId, restoreAuditLog.OrganizationId);
     }
 
     [Fact]
