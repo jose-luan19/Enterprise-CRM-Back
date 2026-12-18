@@ -37,6 +37,7 @@ namespace Enterprise_CRM_Back
 
             app.UseExceptionHandler();
             app.UseRouting();
+            app.UseAuthentication();
             app.UseMiddleware<RequestAuditMiddleware>();
             app.UseHttpsRedirection();
             app.UseAuthorization();

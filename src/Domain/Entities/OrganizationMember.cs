@@ -9,10 +9,11 @@ namespace Domain.Entities
         {
         }
 
-        public OrganizationMember(Guid organizationId, Guid userId, DateTime joinedAtUtc)
+        public OrganizationMember(Guid organizationId, Guid userId, RolesEnum role, DateTime joinedAtUtc)
         {
             OrganizationId = organizationId;
             UserId = userId;
+            Role = role;
             Status = MembershipStatusEnum.Active;
             JoinedAt = joinedAtUtc;
         }

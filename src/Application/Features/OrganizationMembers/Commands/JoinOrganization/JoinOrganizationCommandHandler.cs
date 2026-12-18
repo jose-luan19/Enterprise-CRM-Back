@@ -40,6 +40,7 @@ public sealed class JoinOrganizationCommandHandler
             var newMember = new OrganizationMember(
                 request.OrganizationId,
                 request.UserId,
+                request.Role,
                 DateTime.UtcNow);
 
             if (!await _memberRepository.TryAddAsync(newMember, cancellationToken))

@@ -15,13 +15,15 @@ public class JoinOrganizationCommandHandlerTests
         var handler = new JoinOrganizationCommandHandler(repository);
         var organizationId = Guid.NewGuid();
         var userId = Guid.NewGuid();
+        var role = RolesEnum.Sales;
 
         var member = await handler.Handle(
-            new JoinOrganizationCommand(organizationId, userId),
+            new JoinOrganizationCommand(organizationId, userId, role),
             CancellationToken.None);
 
         Assert.Equal(organizationId, member.OrganizationId);
         Assert.Equal(userId, member.UserId);
+        Assert.Equal(role, member.Role);
         Assert.Equal(MembershipStatusEnum.Active, member.Status);
         Assert.Equal(DateTimeKind.Utc, member.JoinedAt!.Value.Kind);
         Assert.Single(repository.Members);
@@ -34,13 +36,13 @@ public class JoinOrganizationCommandHandlerTests
         var repository = new InMemoryOrganizationMemberRepository();
         var originalJoinedAt = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var member = new OrganizationMember(
-            Guid.NewGuid(), Guid.NewGuid(), originalJoinedAt);
+            Guid.NewGuid(), Guid.NewGuid(), RolesEnum.Viewer, originalJoinedAt);
         member.Remove();
         repository.Seed(member);
         var handler = new JoinOrganizationCommandHandler(repository);
 
         var rejoined = await handler.Handle(
-            new JoinOrganizationCommand(member.OrganizationId, member.UserId),
+            new JoinOrganizationCommand(member.OrganizationId, member.UserId, RolesEnum.Viewer),
             CancellationToken.None);
 
         Assert.Same(member, rejoined);
@@ -60,7 +62,7 @@ public class JoinOrganizationCommandHandlerTests
         var handler = new JoinOrganizationCommandHandler(repository);
 
         await Assert.ThrowsAsync<BusinessConflictException>(() =>
-            handler.Handle(new JoinOrganizationCommand(member.OrganizationId, member.UserId), CancellationToken.None));
+            handler.Handle(new JoinOrganizationCommand(member.OrganizationId, member.UserId, RolesEnum.Viewer), CancellationToken.None));
 
         Assert.Single(repository.Members);
         Assert.Equal(0, repository.AddCount);
@@ -77,7 +79,7 @@ public class JoinOrganizationCommandHandlerTests
         var handler = new JoinOrganizationCommandHandler(repository);
 
         await Assert.ThrowsAsync<BusinessConflictException>(() =>
-            handler.Handle(new JoinOrganizationCommand(member.OrganizationId, member.UserId), CancellationToken.None));
+            handler.Handle(new JoinOrganizationCommand(member.OrganizationId, member.UserId, RolesEnum.Viewer), CancellationToken.None));
 
         Assert.Equal(MembershipStatusEnum.Suspended, member.Status);
         Assert.Equal(0, repository.AddCount);
@@ -94,7 +96,7 @@ public class JoinOrganizationCommandHandlerTests
         var handler = new JoinOrganizationCommandHandler(repository);
 
         await handler.Handle(
-            new JoinOrganizationCommand(member.OrganizationId, member.UserId),
+            new JoinOrganizationCommand(member.OrganizationId, member.UserId, RolesEnum.Viewer),
             CancellationToken.None);
 
         Assert.Equal(1, repository.Members.Count(existing =>
@@ -113,7 +115,7 @@ public class JoinOrganizationCommandHandlerTests
 
         await Assert.ThrowsAsync<BusinessConflictException>(() =>
             handler.Handle(
-                new JoinOrganizationCommand(Guid.NewGuid(), Guid.NewGuid()),
+                new JoinOrganizationCommand(Guid.NewGuid(), Guid.NewGuid(), RolesEnum.Viewer),
                 CancellationToken.None));
 
         Assert.Empty(repository.Members);
@@ -121,7 +123,7 @@ public class JoinOrganizationCommandHandlerTests
     }
 
     private static OrganizationMember CreateMember() => new(
-        Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow);
+        Guid.NewGuid(), Guid.NewGuid(), RolesEnum.Viewer, DateTime.UtcNow);
 
     private sealed class InMemoryOrganizationMemberRepository : IOrganizationMemberRepository
     {
