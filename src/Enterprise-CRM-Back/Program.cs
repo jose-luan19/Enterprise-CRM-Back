@@ -1,14 +1,14 @@
-
-using Application;
+using Application.IoC;
 using Enterprise_CRM_Back.ExceptionHandling;
 using Infrastructure.Auditing;
+using Infrastructure.Identity;
 using Infrastructure.IoC;
 
 namespace Enterprise_CRM_Back
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +43,11 @@ namespace Enterprise_CRM_Back
             app.UseAuthorization();
 
             app.MapControllers();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                await PlatformRoleSeeder.SeedAsync(scope.ServiceProvider);
+            }
 
             app.Run();
         }

@@ -32,10 +32,8 @@ public class AuditTransactionRelationalTests
         {
             await context.Database.EnsureCreatedAsync();
 
-            var organization = new Organization();
+            var organization = new Organization("Transaction Test Org", "ORG-TRANSACTION", null);
             context.Organizations.Add(organization);
-            SetValue(context, organization, nameof(Organization.Name), "Transaction Test Org");
-            SetValue(context, organization, nameof(Organization.Document), "ORG-TRANSACTION");
 
             var creatorUserId = Guid.NewGuid();
             context.Users.Add(new ApplicationUser
@@ -54,7 +52,7 @@ public class AuditTransactionRelationalTests
             customerId = customer.Id;
 
             await context.Database.ExecuteSqlRawAsync(
-                "CREATE TRIGGER FailAuditInsert BEFORE INSERT ON AuditLog " +
+                "CREATE TRIGGER FailAuditInsert BEFORE INSERT ON AuditLogs " +
                 "BEGIN SELECT RAISE(FAIL, 'audit insert failed'); END;");
 
             context.Customers.Remove(customer);
@@ -89,10 +87,8 @@ public class AuditTransactionRelationalTests
         await using var context = new ApplicationDbContext(options, actorService);
         await context.Database.EnsureCreatedAsync();
 
-        var organization = new Organization();
+        var organization = new Organization("Audit Test Org", "ORG-AUDIT-TEST", null);
         context.Organizations.Add(organization);
-        SetValue(context, organization, nameof(Organization.Name), "Audit Test Org");
-        SetValue(context, organization, nameof(Organization.Document), "ORG-AUDIT-TEST");
         await context.SaveChangesAsync();
 
         SetValue(context, organization, nameof(Organization.Name), "Updated Audit Test Org");

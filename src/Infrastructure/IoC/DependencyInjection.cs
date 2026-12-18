@@ -1,16 +1,19 @@
 using Application.Interfaces;
 using Infrastructure.Auditing;
+using Infrastructure.Authorization;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
-using Infrastructure.Persistence.Repositories;
+using Infrastructure.Persistence.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Infrastructure.IoC;
 
-public static class ConfigurationDependency
+public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
@@ -19,12 +22,11 @@ public static class ConfigurationDependency
         services.AddHttpContextAccessor();
         services.AddScoped<RequestAuditContext>();
         services.AddScoped<AuditSaveChangesInterceptor>();
-
-        #region Repositories
-        services.AddScoped<IOrganizationMemberRepository, OrganizationMemberRepository>();
-        #endregion
+        services.AddScoped<IAuthorizationHandler, OrganizationRoleAuthorizationHandler>();
+        services.AddScoped<IAuthorizationHandler, OrganizationRoleGrantAuthorizationHandler>();
 
         #region Services
+        services.AddScoped<IOrganizationOnboardingService, OrganizationOnboardingService>();
         services.AddScoped<ICurrentActorService, HttpContextCurrentActorService>();
         #endregion
 
@@ -35,6 +37,11 @@ public static class ConfigurationDependency
                     .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>())
             );
         #endregion
+
+        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+        services.AddAuthorization(OrganizationRolePolicies.Configure);
 
         return services;
     }

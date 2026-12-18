@@ -8,15 +8,21 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
 {
     public void Configure(EntityTypeBuilder<RefreshToken> builder)
     {
-        builder.ToTable(nameof(RefreshToken), "identity");
+        builder.ToTable("RefreshTokens", "identity");
         builder.HasKey(refreshToken => refreshToken.Id);
 
+        builder.Property(refreshToken => refreshToken.TokenHash).HasMaxLength(128).IsRequired();
+        builder.Property(refreshToken => refreshToken.ReplacedByTokenHash).HasMaxLength(128);
+        builder.Property(refreshToken => refreshToken.ExpiresAt).IsRequired();
+        builder.Property(refreshToken => refreshToken.RevokedAt).IsRequired(false);
         builder.HasIndex(refreshToken => refreshToken.TokenHash)
-            .IsUnique();
+            .IsUnique()
+            .HasDatabaseName("UX_RefreshTokens_TokenHash");
 
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(refreshToken => refreshToken.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

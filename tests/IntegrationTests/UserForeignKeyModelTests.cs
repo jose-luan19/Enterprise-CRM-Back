@@ -21,16 +21,17 @@ public class UserForeignKeyModelTests
             .Options;
         using var context = new ApplicationDbContext(options, new TestActorService());
 
-        var expected = new Dictionary<string, bool>
+        var expected = new Dictionary<string, (bool IsRequired, DeleteBehavior DeleteBehavior)>
         {
-            [$"{nameof(OrganizationMember)}.UserId"] = true,
-            [$"{nameof(AuditLog)}.UserId"] = false,
-            [$"{nameof(Customer)}.CreatedByUserId"] = true,
-            [$"{nameof(Customer)}.DeletedByUserId"] = false,
-            [$"{nameof(Opportunity)}.AssignedToUserId"] = false,
-            [$"{nameof(Domain.Entities.Task)}.AssignedToUserId"] = false,
-            [$"{nameof(Activity)}.UserId"] = false,
-            [$"{nameof(RefreshToken)}.UserId"] = true
+            [$"{nameof(OrganizationMember)}.UserId"] = (true, DeleteBehavior.Restrict),
+            [$"{nameof(AuditLog)}.UserId"] = (false, DeleteBehavior.Restrict),
+            [$"{nameof(Customer)}.CreatedByUserId"] = (true, DeleteBehavior.Restrict),
+            [$"{nameof(Customer)}.DeletedByUserId"] = (false, DeleteBehavior.Restrict),
+            [$"{nameof(Opportunity)}.AssignedToUserId"] = (false, DeleteBehavior.Restrict),
+            [$"{nameof(Domain.Entities.Task)}.AssignedToUserId"] = (false, DeleteBehavior.Restrict),
+            [$"{nameof(Activity)}.UserId"] = (true, DeleteBehavior.Restrict),
+            [$"{nameof(RefreshToken)}.UserId"] = (true, DeleteBehavior.Cascade),
+            [$"{nameof(OrganizationInvitation)}.CreatedByUserId"] = (true, DeleteBehavior.Restrict)
         };
 
         var userForeignKeys = context.Model.GetEntityTypes()
@@ -45,8 +46,8 @@ public class UserForeignKeyModelTests
 
         foreach (var (key, isRequired) in expected)
         {
-            Assert.Equal(DeleteBehavior.Restrict, userForeignKeys[key].DeleteBehavior);
-            Assert.Equal(isRequired, userForeignKeys[key].IsRequired);
+            Assert.Equal(isRequired.DeleteBehavior, userForeignKeys[key].DeleteBehavior);
+            Assert.Equal(isRequired.IsRequired, userForeignKeys[key].IsRequired);
         }
     }
 
@@ -66,7 +67,8 @@ public class UserForeignKeyModelTests
             [typeof(IdentityUserClaim<Guid>)] = "AspNetUserClaims",
             [typeof(IdentityUserLogin<Guid>)] = "AspNetUserLogins",
             [typeof(IdentityRoleClaim<Guid>)] = "AspNetRoleClaims",
-            [typeof(IdentityUserToken<Guid>)] = "AspNetUserTokens"
+            [typeof(IdentityUserToken<Guid>)] = "AspNetUserTokens",
+            [typeof(RefreshToken)] = "RefreshTokens"
         };
 
         foreach (var (entityType, expectedTable) in expectedTables)
@@ -88,7 +90,7 @@ public class UserForeignKeyModelTests
         var designTimeModel = context.GetService<IDesignTimeModel>().Model;
         var auditLogType = designTimeModel.FindEntityType(typeof(AuditLog))!;
         var checkConstraint = auditLogType.GetCheckConstraints()
-            .Single(constraint => constraint.Name == "CK_AuditLog_ActorType_UserId");
+            .Single(constraint => constraint.Name == "CK_AuditLogs_ActorType_UserId");
 
         Assert.Contains("ActorType] = 1", checkConstraint.Sql);
         Assert.Contains("UserId] IS NOT NULL", checkConstraint.Sql);
@@ -96,7 +98,9 @@ public class UserForeignKeyModelTests
         Assert.Contains("UserId] IS NULL", checkConstraint.Sql);
 
         var memberType = context.Model.FindEntityType(typeof(OrganizationMember))!;
-        var uniqueIndex = memberType.GetIndexes().Single(index => index.IsUnique);
+        var uniqueIndex = memberType.GetIndexes().Single(index => index.IsUnique &&
+            index.Properties.Select(property => property.Name)
+                .SequenceEqual([nameof(OrganizationMember.OrganizationId), nameof(OrganizationMember.UserId)]));
 
         Assert.Equal(
             [nameof(OrganizationMember.OrganizationId), nameof(OrganizationMember.UserId)],

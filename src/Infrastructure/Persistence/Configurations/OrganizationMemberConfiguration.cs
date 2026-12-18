@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,23 +9,36 @@ public sealed class OrganizationMemberConfiguration : IEntityTypeConfiguration<O
 {
     public void Configure(EntityTypeBuilder<OrganizationMember> builder)
     {
-        builder.ToTable(nameof(OrganizationMember));
-        builder.HasKey(organizationMember => organizationMember.Id);
-        builder.HasIndex(x => new
-            {
-                x.OrganizationId,
-                x.UserId
-            })
-            .IsUnique();
+        builder.ToTable("OrganizationMembers", "crm");
+        builder.HasKey(member => member.Id);
 
-        builder.HasOne(organizationMember => organizationMember.Organization)
+        builder.Property(member => member.Status)
+            .HasConversion<int>()
+            .HasDefaultValue(MembershipStatusEnum.Pending)
+            .IsRequired();
+        builder.Property(member => member.OrganizationRoleId)
+            .HasConversion<int>()
+            .IsRequired();
+        builder.Property(member => member.JoinedAt).IsRequired(false);
+
+        builder.HasIndex(member => new { member.OrganizationId, member.UserId })
+            .IsUnique()
+            .HasDatabaseName("UX_OrganizationMembers_OrganizationId_UserId");
+
+        builder.HasOne(member => member.Organization)
             .WithMany()
-            .HasForeignKey(organizationMember => organizationMember.OrganizationId)
+            .HasForeignKey(member => member.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<Infrastructure.Identity.ApplicationUser>()
             .WithMany()
-            .HasForeignKey(organizationMember => organizationMember.UserId)
+            .HasForeignKey(member => member.UserId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(member => member.OrganizationRole)
+            .WithMany()
+            .HasForeignKey(member => member.OrganizationRoleId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }

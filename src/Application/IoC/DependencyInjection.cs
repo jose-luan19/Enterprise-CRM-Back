@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Application;
+namespace Application.IoC;
 
 public static class DependencyInjection
 {

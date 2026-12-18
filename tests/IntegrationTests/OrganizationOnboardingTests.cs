@@ -1,0 +1,240 @@
+using Application.Exceptions;
+using Application.Interfaces;
+using Application.Models;
+using Domain.Enums;
+using Organization = Domain.Entities.Organization;
+using OrganizationMember = Domain.Entities.OrganizationMember;
+using Infrastructure.Identity;
+using Infrastructure.Persistence.Context;
+using Infrastructure.Persistence.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace IntegrationTests;
+
+public sealed class OrganizationOnboardingTests
+{
+    [Fact]
+    public async Task CreatingOrganization_CreatesOwnerMembership()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Owner Organization", "ORG-OWNER", null, CancellationToken.None);
+
+        var membership = await database.Context.OrganizationMembers
+            .SingleAsync(member => member.OrganizationId == organization.Id && member.UserId == owner.Id);
+        Assert.Equal(OrganizationRoleType.Owner, membership.OrganizationRoleId);
+        Assert.Equal(MembershipStatusEnum.Active, membership.Status);
+    }
+
+    [Fact]
+    public async Task MembershipIsCreatedOnlyAfterInvitationAcceptance_AndUsesInvitedRole()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Invited Organization", "ORG-INVITED", null, CancellationToken.None);
+        var invitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Sales, "new-user@example.com",
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+
+        Assert.Empty(await database.Context.OrganizationMembers
+            .Where(member => member.OrganizationId == organization.Id && member.UserId != owner.Id)
+            .ToListAsync());
+
+        var acceptedMembership = await database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, "New", "User", "ValidPassword123!", CancellationToken.None);
+
+        Assert.Equal(OrganizationRoleType.Sales, acceptedMembership.OrganizationRoleId);
+        Assert.Equal(MembershipStatusEnum.Active, acceptedMembership.Status);
+        Assert.Equal(invitation.Invitation.Id,
+            (await database.Context.OrganizationInvitations.SingleAsync()).Id);
+        Assert.Equal(InvitationStatusEnum.Accepted, invitation.Invitation.Status);
+        Assert.Equal("new-user@example.com", (await database.UserManager.FindByIdAsync(
+            acceptedMembership.UserId.ToString()))!.Email);
+        await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, null, null, null, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task AcceptingInvitation_ReusesExistingUser()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var existingUser = await database.CreateUserAsync("existing@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Existing User Organization", "ORG-EXISTING", null, CancellationToken.None);
+        var invitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Manager, existingUser.Email!,
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+
+        var membership = await database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, null, null, null, CancellationToken.None);
+
+        Assert.Equal(existingUser.Id, membership.UserId);
+        Assert.Equal(OrganizationRoleType.Manager, membership.OrganizationRoleId);
+        Assert.Equal(2, await database.UserManager.Users.CountAsync());
+    }
+
+    [Fact]
+    public async Task RemovedMembership_IsReactivatedWithInvitationRoleAndOriginalJoinTime()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var invitedUser = await database.CreateUserAsync("removed@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Reactivation Organization", "ORG-REACTIVATE", null, CancellationToken.None);
+        var originalJoinTime = new DateTime(2021, 3, 4, 5, 6, 7, DateTimeKind.Utc);
+        var oldMembership = new OrganizationMember(
+            organization.Id, invitedUser.Id, OrganizationRoleType.Viewer, originalJoinTime);
+        oldMembership.Remove();
+        database.Context.OrganizationMembers.Add(oldMembership);
+        await database.Context.SaveChangesAsync();
+
+        var invitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Admin, invitedUser.Email!,
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        var reactivated = await database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, null, null, null, CancellationToken.None);
+
+        Assert.Same(oldMembership, reactivated);
+        Assert.Equal(OrganizationRoleType.Admin, reactivated.OrganizationRoleId);
+        Assert.Equal(MembershipStatusEnum.Active, reactivated.Status);
+        Assert.Equal(originalJoinTime, reactivated.JoinedAt);
+        Assert.Equal(2, await database.Context.OrganizationMembers
+            .CountAsync(member => member.OrganizationId == organization.Id));
+    }
+
+    [Fact]
+    public async Task ExpiredAndRevokedInvitations_CannotBeAccepted()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Invalid Invitation Organization", "ORG-INVALID-INVITE", null, CancellationToken.None);
+        var expiredInvitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Viewer, "expired@example.com",
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        database.Context.Entry(expiredInvitation.Invitation)
+            .Property(invitation => invitation.ExpiresAt).CurrentValue = DateTime.UtcNow.AddSeconds(-1);
+        await database.Context.SaveChangesAsync();
+
+        var revokedInvitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Viewer, "revoked@example.com",
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        revokedInvitation.Invitation.Revoke();
+        await database.Context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
+            expiredInvitation.Token, "Expired", "User", "ValidPassword123!", CancellationToken.None));
+        await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
+            revokedInvitation.Token, "Revoked", "User", "ValidPassword123!", CancellationToken.None));
+        Assert.Empty(await database.Context.OrganizationMembers
+            .Where(member => member.OrganizationId == organization.Id && member.UserId != owner.Id)
+            .ToListAsync());
+    }
+
+    [Fact]
+    public async Task DuplicateMembershipAcceptance_IsRejectedWithoutCreatingAnotherMembership()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var invitedUser = await database.CreateUserAsync("active-member@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Duplicate Organization", "ORG-DUPLICATE", null, CancellationToken.None);
+        database.Context.OrganizationMembers.Add(new OrganizationMember(
+            organization.Id, invitedUser.Id, OrganizationRoleType.Viewer, DateTime.UtcNow));
+        await database.Context.SaveChangesAsync();
+
+        var invitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Sales, invitedUser.Email!,
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+
+        await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, null, null, null, CancellationToken.None));
+        Assert.Equal(2, await database.Context.OrganizationMembers
+            .CountAsync(member => member.OrganizationId == organization.Id));
+    }
+
+    [Fact]
+    public async Task DirectSelfServiceJoinCommandDoesNotExist()
+    {
+        var joinCommandType = typeof(IOrganizationOnboardingService).Assembly
+            .GetTypes()
+            .SingleOrDefault(type => type.Name == "JoinOrganizationCommand");
+
+        Assert.Null(joinCommandType);
+    }
+
+    private sealed class TestDatabase : IAsyncDisposable
+    {
+        private readonly SqliteConnection _connection;
+        private readonly ServiceProvider _provider;
+        private readonly IServiceScope _scope;
+
+        private TestDatabase(SqliteConnection connection, ServiceProvider provider, IServiceScope scope)
+        {
+            _connection = connection;
+            _provider = provider;
+            _scope = scope;
+            Context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            UserManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            OnboardingService = scope.ServiceProvider.GetRequiredService<IOrganizationOnboardingService>();
+        }
+
+        public ApplicationDbContext Context { get; }
+        public UserManager<ApplicationUser> UserManager { get; }
+        public IOrganizationOnboardingService OnboardingService { get; }
+
+        public static async Task<TestDatabase> CreateAsync()
+        {
+            var connection = new SqliteConnection("Data Source=:memory:");
+            await connection.OpenAsync();
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connection));
+            services.AddIdentityCore<ApplicationUser>(options =>
+                {
+                    options.Password.RequiredLength = 8;
+                    options.Password.RequireDigit = true;
+                    options.Password.RequireLowercase = true;
+                    options.Password.RequireUppercase = true;
+                    options.Password.RequireNonAlphanumeric = true;
+                })
+                .AddRoles<IdentityRole<Guid>>()
+                .AddEntityFrameworkStores<ApplicationDbContext>();
+            services.AddScoped<IOrganizationOnboardingService, OrganizationOnboardingService>();
+
+            var provider = services.BuildServiceProvider();
+            var scope = provider.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await context.Database.EnsureCreatedAsync();
+            return new TestDatabase(connection, provider, scope);
+        }
+
+        public async Task<ApplicationUser> CreateUserAsync(string email)
+        {
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                FirstName = "Test",
+                LastName = "User"
+            };
+            var result = await UserManager.CreateAsync(user, "ValidPassword123!");
+            Assert.True(result.Succeeded, string.Join("; ", result.Errors.Select(error => error.Description)));
+            return user;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            _scope.Dispose();
+            await _provider.DisposeAsync();
+            await _connection.DisposeAsync();
+        }
+    }
+}

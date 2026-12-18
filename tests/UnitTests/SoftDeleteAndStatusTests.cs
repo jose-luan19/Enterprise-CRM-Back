@@ -29,7 +29,7 @@ public class SoftDeleteAndStatusTests
     [Fact]
     public void Organization_Status_Distinguishes_Suspension_And_Closure()
     {
-        var organization = new Organization();
+        var organization = new Organization("Test Organization", "TEST-001", null);
 
         Assert.Equal(OrganizationStatusEnum.Active, organization.Status);
 
@@ -61,16 +61,46 @@ public class SoftDeleteAndStatusTests
     }
 
     [Fact]
-    public void OrganizationInvitation_Status_Does_Not_Use_SoftDelete()
+    public void OrganizationInvitation_NormalizesEmail_HashesToken_AndEnforcesSingleUse()
     {
-        var invitation = new OrganizationInvitation();
+        var acceptedAtUtc = DateTime.UtcNow;
+        const string plainTextToken = "one-time-invitation-token";
+        var invitation = new OrganizationInvitation(
+            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleType.Viewer,
+            " user@example.com ", plainTextToken, acceptedAtUtc.AddHours(1));
 
         Assert.Equal(InvitationStatusEnum.Pending, invitation.Status);
+        Assert.Equal("user@example.com", invitation.Email);
+        Assert.Equal("USER@EXAMPLE.COM", invitation.NormalizedEmail);
+        Assert.NotEqual(plainTextToken, invitation.TokenHash);
+        Assert.True(invitation.HasValidToken(plainTextToken, acceptedAtUtc));
+        Assert.False(invitation.HasValidToken("different-token", acceptedAtUtc));
         Assert.False(invitation.AcceptedAt.HasValue);
 
-        invitation.Accept(DateTime.UtcNow);
+        invitation.Accept(plainTextToken, acceptedAtUtc);
 
         Assert.Equal(InvitationStatusEnum.Accepted, invitation.Status);
-        Assert.True(invitation.AcceptedAt.HasValue);
+        Assert.Equal(acceptedAtUtc, invitation.AcceptedAt);
+        Assert.Throws<InvalidOperationException>(() => invitation.Accept(plainTextToken, acceptedAtUtc.AddSeconds(1)));
+    }
+
+    [Fact]
+    public void OrganizationInvitation_RejectsExpiredAndRevokedAcceptance()
+    {
+        var now = DateTime.UtcNow;
+        const string expiredToken = "expired-token";
+        var expiredInvitation = new OrganizationInvitation(
+            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleType.Viewer,
+            "expired@example.com", expiredToken, now.AddMinutes(1));
+        Assert.Throws<InvalidOperationException>(() => expiredInvitation.Accept(expiredToken, now.AddMinutes(1)));
+        expiredInvitation.Expire();
+        Assert.Throws<InvalidOperationException>(() => expiredInvitation.Revoke());
+
+        const string revokedToken = "revoked-token";
+        var revokedInvitation = new OrganizationInvitation(
+            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleType.Viewer,
+            "revoked@example.com", revokedToken, now.AddHours(1));
+        revokedInvitation.Revoke();
+        Assert.Throws<InvalidOperationException>(() => revokedInvitation.Accept(revokedToken, now));
     }
 }

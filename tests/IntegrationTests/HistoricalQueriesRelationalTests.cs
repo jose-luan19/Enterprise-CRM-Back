@@ -30,10 +30,8 @@ public class HistoricalQueriesRelationalTests
         {
             await setupContext.Database.EnsureCreatedAsync();
 
-            var organization = new Organization();
+            var organization = new Organization("Test Organization", "ORG-001", null);
             setupContext.Organizations.Add(organization);
-            SetValue(setupContext, organization, nameof(Organization.Name), "Test Organization");
-            SetValue(setupContext, organization, nameof(Organization.Document), "ORG-001");
 
             var pipelineStage = new PipelineStage();
             setupContext.PipelineStages.Add(pipelineStage);

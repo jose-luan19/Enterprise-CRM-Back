@@ -5,6 +5,20 @@ namespace Domain.Entities
 {
     public class Organization : BaseEntity
     {
+        private Organization()
+        {
+        }
+
+        public Organization(string name, string document, string? slug)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            ArgumentException.ThrowIfNullOrWhiteSpace(document);
+
+            Name = name.Trim();
+            Document = document.Trim();
+            Slug = string.IsNullOrWhiteSpace(slug) ? null : slug.Trim();
+        }
+
         public OrganizationStatusEnum Status { get; private set; } = OrganizationStatusEnum.Active;
         public string Name { get; private set; } = null!;
         public string? Slug { get; private set; }

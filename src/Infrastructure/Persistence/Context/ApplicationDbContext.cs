@@ -18,6 +18,7 @@ namespace Infrastructure.Persistence.Context
         public DbSet<Opportunity> Opportunities => Set<Opportunity>();
         public DbSet<PipelineStage> PipelineStages => Set<PipelineStage>();
         public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
+        public DbSet<OrganizationRole> OrganizationRoles => Set<OrganizationRole>();
         public DbSet<OrganizationInvitation> OrganizationInvitations => Set<OrganizationInvitation>();
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
         public DbSet<TaskEntity> Tasks => Set<TaskEntity>();
@@ -41,8 +42,8 @@ namespace Infrastructure.Persistence.Context
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
             DatabaseConventions.Apply(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
             modelBuilder.Entity<ApplicationUser>()
                 .ToTable("AspNetUsers", "identity");

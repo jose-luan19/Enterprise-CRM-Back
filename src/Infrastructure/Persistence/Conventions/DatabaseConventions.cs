@@ -1,4 +1,3 @@
-using System.Security.AccessControl;
 using Application.Interfaces;
 using Domain.Entities;
 using Domain.Interfaces;
@@ -46,18 +45,18 @@ public static class DatabaseConventions
                      .GetEntityTypes()
                      .SelectMany(entityType => entityType.GetProperties()))
         {
-            if (property.ClrType == typeof(decimal) ||
-                property.ClrType == typeof(decimal?))
+            if ((property.ClrType == typeof(decimal) || property.ClrType == typeof(decimal?)) &&
+                property.GetPrecision() is null)
             {
                 property.SetPrecision(18);
                 property.SetScale(2);
             }
 
-            if (property.ClrType == typeof(DateTime))
+            if (property.GetValueConverter() is null && property.ClrType == typeof(DateTime))
             {
                 property.SetValueConverter(UtcConverter);
             }
-            else if (property.ClrType == typeof(DateTime?))
+            else if (property.GetValueConverter() is null && property.ClrType == typeof(DateTime?))
             {
                 property.SetValueConverter(NullableUtcConverter);
             }

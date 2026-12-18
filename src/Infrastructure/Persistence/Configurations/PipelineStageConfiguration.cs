@@ -8,12 +8,19 @@ public sealed class PipelineStageConfiguration : IEntityTypeConfiguration<Pipeli
 {
     public void Configure(EntityTypeBuilder<PipelineStage> builder)
     {
-        builder.ToTable(nameof(PipelineStage));
-        builder.HasKey(pipelineStage => pipelineStage.Id);
+        builder.ToTable("PipelineStages", "crm");
+        builder.HasKey(stage => stage.Id);
+        builder.HasAlternateKey(stage => new { stage.OrganizationId, stage.Id });
 
-        builder.HasOne(pipelineStage => pipelineStage.Organization)
+        builder.Property(stage => stage.Name).HasMaxLength(100).IsRequired();
+        builder.Property(stage => stage.DisplayOrder).IsRequired();
+        builder.Property(stage => stage.IsActive).HasDefaultValue(true).IsRequired();
+        builder.HasIndex(stage => new { stage.OrganizationId, stage.DisplayOrder })
+            .HasDatabaseName("IX_PipelineStages_OrganizationId_DisplayOrder");
+
+        builder.HasOne(stage => stage.Organization)
             .WithMany()
-            .HasForeignKey(pipelineStage => pipelineStage.OrganizationId)
+            .HasForeignKey(stage => stage.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

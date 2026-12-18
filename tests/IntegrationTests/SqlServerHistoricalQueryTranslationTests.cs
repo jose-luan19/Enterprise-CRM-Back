@@ -26,7 +26,7 @@ public class SqlServerHistoricalQueryTranslationTests
 
         Assert.Contains("INNER JOIN", normalSql);
         Assert.Contains("[c].[IsDeleted] = CAST(0 AS bit)", normalSql);
-        Assert.Contains("INNER JOIN [crm].[Customer]", historicalSql);
+        Assert.Contains("INNER JOIN [crm].[Customers]", historicalSql);
         Assert.Contains("[o].[IsDeleted] = CAST(0 AS bit)", historicalSql);
         Assert.DoesNotContain("[c].[IsDeleted] = CAST(0 AS bit)", historicalSql);
     }

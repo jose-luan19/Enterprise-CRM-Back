@@ -1,4 +1,6 @@
 using Domain.Entities;
+using Domain.Enums;
+using Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,21 +10,59 @@ public sealed class OrganizationInvitationConfiguration : IEntityTypeConfigurati
 {
     public void Configure(EntityTypeBuilder<OrganizationInvitation> builder)
     {
-        builder.ToTable(nameof(OrganizationInvitation));
-        builder.HasKey(organizationInvitation => organizationInvitation.Id);
+        builder.ToTable("OrganizationInvitations", "crm");
+        builder.HasKey(invitation => invitation.Id);
 
-        builder.HasIndex(organizationInvitation => new
+        builder.Property(invitation => invitation.OrganizationRoleId)
+            .HasConversion<int>()
+            .IsRequired();
+        builder.Property(invitation => invitation.CreatedByUserId).IsRequired();
+        builder.Property(invitation => invitation.Email)
+            .HasMaxLength(320)
+            .IsRequired();
+        builder.Property(invitation => invitation.NormalizedEmail)
+            .HasMaxLength(320)
+            .IsRequired();
+        builder.Property(invitation => invitation.TokenHash)
+            .HasMaxLength(128)
+            .IsRequired();
+        builder.Property(invitation => invitation.ExpiresAt).IsRequired();
+        builder.Property(invitation => invitation.AcceptedAt).IsRequired(false);
+        builder.Property(invitation => invitation.ConcurrencyVersion)
+            .IsConcurrencyToken()
+            .IsRequired();
+        builder.Property(invitation => invitation.Status)
+            .HasConversion<int>()
+            .HasDefaultValue(InvitationStatusEnum.Pending)
+            .IsRequired();
+
+        builder.HasIndex(invitation => invitation.TokenHash)
+            .IsUnique()
+            .HasDatabaseName("UX_OrganizationInvitations_TokenHash");
+        builder.HasIndex(invitation => new { invitation.OrganizationId, invitation.NormalizedEmail })
+            .IsUnique()
+            .HasFilter("[Status] = 1")
+            .HasDatabaseName("UX_OrganizationInvitations_PendingEmail");
+        builder.HasIndex(invitation => new
             {
-                organizationInvitation.OrganizationId,
-                organizationInvitation.Status
-            });
+                invitation.OrganizationId,
+                invitation.Status,
+                invitation.ExpiresAt
+            })
+            .HasDatabaseName("IX_OrganizationInvitations_Status_ExpiresAt");
 
-        builder.Property(organizationInvitation => organizationInvitation.Status)
-            .HasDefaultValue(Domain.Enums.InvitationStatusEnum.Pending);
-
-        builder.HasOne(organizationInvitation => organizationInvitation.Organization)
+        builder.HasOne(invitation => invitation.Organization)
             .WithMany()
-            .HasForeignKey(organizationInvitation => organizationInvitation.OrganizationId)
+            .HasForeignKey(invitation => invitation.OrganizationId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(invitation => invitation.OrganizationRole)
+            .WithMany()
+            .HasForeignKey(invitation => invitation.OrganizationRoleId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(invitation => invitation.CreatedByUserId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
