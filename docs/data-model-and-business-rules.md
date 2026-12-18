@@ -311,7 +311,7 @@ The policy handler checks the `organizationRoleId` route value, and invitation c
 - Default decimal precision is `decimal(18,2)` when no explicit precision exists. `Opportunity.Amount` explicitly declares `(18,2)`.
 - Explicitly configured enums are stored numerically as `int`; `OrganizationRoleType` identifiers are also `int` in the database.
 - Global soft-delete filters apply to Customer, Opportunity, and Task only. No such filter applies to OrganizationRole or Activity.
-- `HistoricalQueryExtensions.IncludeCustomerForHistory()` ignores only the named `CustomerSoftDelete` filter to include historical customer relations for opportunities/activities. It does not disable other filters.
+- `HistoricalQueryExtensions.IncludeCustomerForHistory()` ignores the named customer soft-delete filters to include historical customer relations for opportunities/activities. It ignores `CustomerSoftDelete` for opportunities and both `CustomerSoftDelete` and `ActivityCustomerSoftDelete` for activities. It does not disable unrelated soft-delete filters.
 - `DatabaseConventions.Apply` runs before `ApplyConfigurationsFromAssembly`; specific configurations explicitly define table/property behavior where needed.
 
 ### Current values of other persisted enums
