@@ -2,7 +2,7 @@ using Application.Interfaces;
 using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
-using Infrastructure.Identity;
+using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Context;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

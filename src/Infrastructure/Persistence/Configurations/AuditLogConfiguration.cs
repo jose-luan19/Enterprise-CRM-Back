@@ -22,7 +22,7 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.HasIndex(auditLog => new { auditLog.OrganizationId, auditLog.CreatedAt })
             .HasDatabaseName("IX_AuditLogs_OrganizationId_CreatedAt");
 
-        builder.HasOne<Infrastructure.Identity.ApplicationUser>()
+        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
             .WithMany()
             .HasForeignKey(auditLog => auditLog.UserId)
             .IsRequired(false)

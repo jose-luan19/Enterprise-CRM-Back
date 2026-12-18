@@ -1,4 +1,4 @@
-namespace Infrastructure.Identity;
+namespace Infrastructure.Identity.Seeding;
 
 public static class PlatformRoleNames
 {

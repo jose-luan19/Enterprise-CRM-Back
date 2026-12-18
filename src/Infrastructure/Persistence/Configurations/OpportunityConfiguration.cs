@@ -37,7 +37,7 @@ public sealed class OpportunityConfiguration : IEntityTypeConfiguration<Opportun
             .HasForeignKey(opportunity => new { opportunity.OrganizationId, opportunity.PipelineStageId })
             .HasPrincipalKey(stage => new { stage.OrganizationId, stage.Id })
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Infrastructure.Identity.ApplicationUser>()
+        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
             .WithMany()
             .HasForeignKey(opportunity => opportunity.AssignedToUserId)
             .IsRequired(false)

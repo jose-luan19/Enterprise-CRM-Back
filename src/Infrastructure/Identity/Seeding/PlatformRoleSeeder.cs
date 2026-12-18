@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Infrastructure.Identity;
+namespace Infrastructure.Identity.Seeding;
 
 public static class PlatformRoleSeeder
 {

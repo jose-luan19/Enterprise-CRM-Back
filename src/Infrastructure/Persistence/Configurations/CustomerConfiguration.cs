@@ -29,12 +29,12 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
             .WithMany()
             .HasForeignKey(customer => customer.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Infrastructure.Identity.ApplicationUser>()
+        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
             .WithMany()
             .HasForeignKey(customer => customer.CreatedByUserId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Infrastructure.Identity.ApplicationUser>()
+        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
             .WithMany()
             .HasForeignKey(customer => customer.DeletedByUserId)
             .IsRequired(false)

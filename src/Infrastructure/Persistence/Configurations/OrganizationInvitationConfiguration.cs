@@ -1,6 +1,6 @@
 using Domain.Entities;
 using Domain.Enums;
-using Infrastructure.Identity;
+using Infrastructure.Identity.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

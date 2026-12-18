@@ -1,11 +1,12 @@
 using System.Security.Claims;
-using Infrastructure.Identity;
+using Infrastructure.Authorization.Policies;
+using Infrastructure.Authorization.Requirements;
 using Infrastructure.Persistence.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Authorization;
+namespace Infrastructure.Authorization.Handlers;
 
 public sealed class OrganizationRoleAuthorizationHandler
     : AuthorizationHandler<OrganizationRoleRequirement>

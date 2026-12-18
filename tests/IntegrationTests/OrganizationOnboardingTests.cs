@@ -4,7 +4,7 @@ using Application.Models;
 using Domain.Enums;
 using Organization = Domain.Entities.Organization;
 using OrganizationMember = Domain.Entities.OrganizationMember;
-using Infrastructure.Identity;
+using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Services;
 using Microsoft.AspNetCore.Identity;
@@ -71,6 +71,8 @@ public sealed class OrganizationOnboardingTests
         var invitation = await database.OnboardingService.CreateInvitationAsync(
             owner.Id, organization.Id, OrganizationRoleType.Manager, existingUser.Email!,
             DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        database.CurrentUserContext.UserId = existingUser.Id;
+        database.CurrentUserContext.Email = existingUser.Email;
 
         var membership = await database.OnboardingService.AcceptInvitationAsync(
             invitation.Token, null, null, null, CancellationToken.None);
@@ -78,6 +80,71 @@ public sealed class OrganizationOnboardingTests
         Assert.Equal(existingUser.Id, membership.UserId);
         Assert.Equal(OrganizationRoleType.Manager, membership.OrganizationRoleId);
         Assert.Equal(2, await database.UserManager.Users.CountAsync());
+    }
+
+    [Fact]
+    public async Task ExistingInviteeCannotAcceptInvitationWithoutAuthentication()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var existingUser = await database.CreateUserAsync("existing@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Authenticated Invite Organization", "ORG-AUTH-INVITE", null, CancellationToken.None);
+        var invitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Viewer, existingUser.Email!,
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+
+        await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, null, null, null, CancellationToken.None));
+        Assert.Equal(InvitationStatusEnum.Pending, invitation.Invitation.Status);
+        Assert.Empty(await database.Context.OrganizationMembers
+            .Where(member => member.OrganizationId == organization.Id && member.UserId == existingUser.Id)
+            .ToListAsync());
+    }
+
+    [Fact]
+    public async Task ExistingInviteeCannotBeImpersonatedByAnotherAuthenticatedAccount()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var invitedUser = await database.CreateUserAsync("invited@example.com");
+        var otherUser = await database.CreateUserAsync("other@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Impersonation Organization", "ORG-IMPERSONATION", null, CancellationToken.None);
+        var invitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Viewer, invitedUser.Email!,
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        database.CurrentUserContext.UserId = otherUser.Id;
+        database.CurrentUserContext.Email = otherUser.Email;
+
+        await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, null, null, null, CancellationToken.None));
+        Assert.Equal(InvitationStatusEnum.Pending, invitation.Invitation.Status);
+        Assert.Empty(await database.Context.OrganizationMembers
+            .Where(member => member.OrganizationId == organization.Id && member.UserId == invitedUser.Id)
+            .ToListAsync());
+    }
+
+    [Fact]
+    public async Task ExistingInviteeCannotAcceptInvitationWhenAuthenticatedEmailDiffers()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var owner = await database.CreateUserAsync("owner@example.com");
+        var invitedUser = await database.CreateUserAsync("invited@example.com");
+        var organization = await database.OnboardingService.CreateOrganizationAsync(
+            owner.Id, "Email Mismatch Organization", "ORG-EMAIL-MISMATCH", null, CancellationToken.None);
+        var invitation = await database.OnboardingService.CreateInvitationAsync(
+            owner.Id, organization.Id, OrganizationRoleType.Viewer, invitedUser.Email!,
+            DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        database.CurrentUserContext.UserId = invitedUser.Id;
+        database.CurrentUserContext.Email = "different@example.com";
+
+        await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
+            invitation.Token, null, null, null, CancellationToken.None));
+        Assert.Equal(InvitationStatusEnum.Pending, invitation.Invitation.Status);
+        Assert.Empty(await database.Context.OrganizationMembers
+            .Where(member => member.OrganizationId == organization.Id && member.UserId == invitedUser.Id)
+            .ToListAsync());
     }
 
     [Fact]
@@ -98,6 +165,8 @@ public sealed class OrganizationOnboardingTests
         var invitation = await database.OnboardingService.CreateInvitationAsync(
             owner.Id, organization.Id, OrganizationRoleType.Admin, invitedUser.Email!,
             DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        database.CurrentUserContext.UserId = invitedUser.Id;
+        database.CurrentUserContext.Email = invitedUser.Email;
         var reactivated = await database.OnboardingService.AcceptInvitationAsync(
             invitation.Token, null, null, null, CancellationToken.None);
 
@@ -153,6 +222,8 @@ public sealed class OrganizationOnboardingTests
         var invitation = await database.OnboardingService.CreateInvitationAsync(
             owner.Id, organization.Id, OrganizationRoleType.Sales, invitedUser.Email!,
             DateTime.UtcNow.AddHours(1), CancellationToken.None);
+        database.CurrentUserContext.UserId = invitedUser.Id;
+        database.CurrentUserContext.Email = invitedUser.Email;
 
         await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
             invitation.Token, null, null, null, CancellationToken.None));
@@ -168,6 +239,12 @@ public sealed class OrganizationOnboardingTests
             .SingleOrDefault(type => type.Name == "JoinOrganizationCommand");
 
         Assert.Null(joinCommandType);
+    }
+
+    private sealed class TestCurrentUserContext : ICurrentUserContext
+    {
+        public Guid? UserId { get; set; }
+        public string? Email { get; set; }
     }
 
     private sealed class TestDatabase : IAsyncDisposable
@@ -189,6 +266,8 @@ public sealed class OrganizationOnboardingTests
         public ApplicationDbContext Context { get; }
         public UserManager<ApplicationUser> UserManager { get; }
         public IOrganizationOnboardingService OnboardingService { get; }
+        public TestCurrentUserContext CurrentUserContext =>
+            (TestCurrentUserContext)_scope.ServiceProvider.GetRequiredService<ICurrentUserContext>();
 
         public static async Task<TestDatabase> CreateAsync()
         {
@@ -197,6 +276,8 @@ public sealed class OrganizationOnboardingTests
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connection));
+            var currentUserContext = new TestCurrentUserContext();
+            services.AddSingleton<ICurrentUserContext>(currentUserContext);
             services.AddIdentityCore<ApplicationUser>(options =>
                 {
                     options.Password.RequiredLength = 8;

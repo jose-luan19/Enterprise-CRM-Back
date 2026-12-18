@@ -30,7 +30,7 @@ public sealed class OrganizationMemberConfiguration : IEntityTypeConfiguration<O
             .HasForeignKey(member => member.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Infrastructure.Identity.ApplicationUser>()
+        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
             .WithMany()
             .HasForeignKey(member => member.UserId)
             .IsRequired()

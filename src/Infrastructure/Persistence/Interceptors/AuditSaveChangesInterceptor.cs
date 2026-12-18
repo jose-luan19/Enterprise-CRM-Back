@@ -5,7 +5,7 @@ using Domain.Entities.AbstractEntities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Infrastructure.Auditing;
-using Infrastructure.Identity;
+using Infrastructure.Identity.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;

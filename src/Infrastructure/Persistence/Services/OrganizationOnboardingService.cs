@@ -6,8 +6,8 @@ using Application.Models;
 using Domain.Constants;
 using Domain.Entities;
 using Domain.Enums;
-using Infrastructure.Authorization;
-using Infrastructure.Identity;
+using Infrastructure.Authorization.Policies;
+using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Context;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -18,13 +18,16 @@ public sealed class OrganizationOnboardingService : IOrganizationOnboardingServi
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ICurrentUserContext _currentUserContext;
 
     public OrganizationOnboardingService(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        ICurrentUserContext currentUserContext)
     {
         _context = context;
         _userManager = userManager;
+        _currentUserContext = currentUserContext;
     }
 
     public async Task<Organization> CreateOrganizationAsync(
@@ -150,8 +153,27 @@ public sealed class OrganizationOnboardingService : IOrganizationOnboardingServi
         }
 
         var user = await _userManager.FindByEmailAsync(invitation.Email);
+        var authenticatedUserId = _currentUserContext.UserId;
+        var authenticatedEmail = _currentUserContext.Email;
+        if (user is not null &&
+            (authenticatedUserId != user.Id ||
+             !string.Equals(authenticatedEmail?.Trim(), invitation.NormalizedEmail,
+                 StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new BusinessConflictException(
+                "Sign in to the account invited to this organization before accepting the invitation.");
+        }
+
         if (user is null)
         {
+            if (authenticatedUserId.HasValue &&
+                !string.Equals(authenticatedEmail?.Trim(), invitation.NormalizedEmail,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new BusinessConflictException(
+                    "The signed-in account does not match the email address on the invitation.");
+            }
+
             if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) ||
                 string.IsNullOrWhiteSpace(password))
             {

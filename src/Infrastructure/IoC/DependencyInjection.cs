@@ -1,7 +1,9 @@
 using Application.Interfaces;
 using Infrastructure.Auditing;
-using Infrastructure.Authorization;
-using Infrastructure.Identity;
+using Infrastructure.Authorization.Handlers;
+using Infrastructure.Authorization.Policies;
+using Infrastructure.Identity.Models;
+using Infrastructure.Identity.Services;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Infrastructure.Persistence.Services;
@@ -24,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddScoped<IAuthorizationHandler, OrganizationRoleAuthorizationHandler>();
         services.AddScoped<IAuthorizationHandler, OrganizationRoleGrantAuthorizationHandler>();
+        services.AddScoped<ICurrentUserContext, HttpContextCurrentUserContext>();
 
         #region Services
         services.AddScoped<IOrganizationOnboardingService, OrganizationOnboardingService>();

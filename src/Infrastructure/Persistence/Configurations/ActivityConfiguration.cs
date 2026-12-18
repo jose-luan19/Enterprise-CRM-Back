@@ -34,7 +34,7 @@ public sealed class ActivityConfiguration : IEntityTypeConfiguration<Activity>
             .HasForeignKey(activity => new { activity.OrganizationId, activity.OpportunityId })
             .HasPrincipalKey(opportunity => new { opportunity.OrganizationId, opportunity.Id })
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Infrastructure.Identity.ApplicationUser>()
+        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
             .WithMany()
             .HasForeignKey(activity => activity.UserId)
             .IsRequired()

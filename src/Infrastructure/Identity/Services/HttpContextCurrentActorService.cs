@@ -4,7 +4,7 @@ using Application.Models.User;
 using Domain.Enums;
 using Microsoft.AspNetCore.Http;
 
-namespace Infrastructure.Identity;
+namespace Infrastructure.Identity.Services;
 
 public sealed class HttpContextCurrentActorService : ICurrentActorService
 {

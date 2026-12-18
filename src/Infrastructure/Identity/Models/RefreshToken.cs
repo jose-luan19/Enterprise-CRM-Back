@@ -1,6 +1,6 @@
 using Domain.Entities.AbstractEntities;
 
-namespace Infrastructure.Identity
+namespace Infrastructure.Identity.Models
 {
     public class RefreshToken : BaseEntity
     {

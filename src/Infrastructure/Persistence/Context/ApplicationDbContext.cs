@@ -1,6 +1,6 @@
 using Application.Interfaces;
 using Domain.Entities;
-using Infrastructure.Identity;
+using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Conventions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;

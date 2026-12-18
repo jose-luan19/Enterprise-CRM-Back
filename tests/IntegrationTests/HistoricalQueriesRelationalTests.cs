@@ -3,7 +3,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Auditing;
 using Infrastructure.Persistence.Context;
-using Infrastructure.Identity;
+using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Extensions;
 using Infrastructure.Persistence.Interceptors;
 using Microsoft.Data.Sqlite;

@@ -1,7 +1,7 @@
 using Application.Interfaces;
 using Domain.Entities;
 using Domain.Interfaces;
-using Infrastructure.Identity;
+using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;

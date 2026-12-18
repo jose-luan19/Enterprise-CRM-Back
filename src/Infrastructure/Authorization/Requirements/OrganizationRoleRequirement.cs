@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace Infrastructure.Authorization;
+namespace Infrastructure.Authorization.Requirements;
 
 public sealed class OrganizationRoleRequirement : IAuthorizationRequirement
 {

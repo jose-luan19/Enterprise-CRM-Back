@@ -254,7 +254,7 @@ Refresh tokens are the exception to the application's normal prohibition on phys
 
 Entities referencing organization-owned records carry `OrganizationId`. `Customers`, `Opportunities`, and `PipelineStages` expose alternate keys `(OrganizationId, Id)`; composite FKs from opportunities, activities, and tasks use the same `OrganizationId` as the dependent. The database therefore rejects, for example, an opportunity in organization A that points to a customer or stage in organization B. Tasks and activities likewise cannot reference customers/opportunities from another tenant.
 
-`ApplicationUser` relationships are direct FKs to Identity. `AssignedToUserId` on opportunities/tasks has no composite constraint to `OrganizationMembers`; therefore, a valid user FK does not prove the user is an active member of the tenant. Application logic must validate membership and authorization when assigning users. FKs also do not replace organization scoping in queries or authorization checks.
+`ApplicationUser` relationships are direct FKs to Identity. `AssignedToUserId` on opportunities/tasks has no composite constraint to `OrganizationMembers`; therefore, a valid user FK does not prove the user is an active member of the tenant. There are currently no assignment commands/handlers in the repository. Any future operation that assigns a user must validate an `Active` membership for the target user and the same organization before saving. FKs also do not replace organization scoping in queries or authorization checks.
 
 General CRM delete behavior is `Restrict` or `ClientNoAction` to preserve history and avoid accidental cascades; the explicit exception is `RefreshTokens -> ApplicationUser` with cascade.
 
@@ -266,11 +266,11 @@ There is no direct/self-service organization join flow. The former `JoinOrganiza
 2. An active member of an active organization requests an invitation. The service validates the inviter's active membership, active role, and authority to grant the requested role. The requested organization and role must also be active.
 3. A cryptographically random token is generated. Plaintext is returned once in `OrganizationInvitationTicket`; only its hexadecimal SHA-256 hash is stored. Hash comparison uses constant-time equality.
 4. Acceptance rejects an invalid, expired, revoked, already accepted invitation, or an invitation for an inactive organization/role. Expiration by timestamp blocks acceptance even when status is still `Pending`; the domain can explicitly persist status `Expired`. The accept path does not automatically change an expired pending invitation's status to `Expired`.
-5. The user is looked up by email. Existing users are reused; a new user must provide first name, last name, and a password that satisfies Identity. A membership is created only after valid invitation acceptance, with exactly the `OrganizationRoleId` stored on that invitation.
+5. The user is looked up by email. If an Identity user already exists, acceptance requires an authenticated request whose user ID is that exact account and whose authenticated email matches the normalized invitation email. A leaked bearer invitation therefore cannot attach an existing account through a different user's session or an anonymous request. The invitation token remains validated and consumed once. New users can be created through the invitation flow and must provide first name, last name, and a password that satisfies Identity; an authenticated user with a different email cannot use the invitation to create a second account. A membership is created only after valid invitation acceptance, with exactly the `OrganizationRoleId` stored on that invitation.
 6. If a `Removed` (or `Pending`) membership already exists, that row is reactivated and its role is updated to the newly accepted invitation role. Existing `JoinedAt` is retained as the first-join history; if it was null, `Activate()` sets it to the current time. An `Active` or `Suspended` membership is not duplicated/reactivated; acceptance is rejected.
 7. Acceptance uses a serializable transaction, membership unique index, and invitation concurrency token to reduce duplicate and concurrent use. The unique database index is the final membership uniqueness guarantee.
 
-Membership removal is a status change, not physical deletion. Role changes require a value defined by `OrganizationRoleType`.
+Membership removal is a status change, not physical deletion. Role changes require a value defined by `OrganizationRoleType`. There are currently no member-removal, suspension, or role-change application operations, so there is no last-Owner guard yet. When those operations are added, they must prevent removal, suspension, or demotion of the final active Owner. The check and state change must run in a database transaction with serialization/concurrency protection so concurrent requests cannot each observe another Owner and leave the organization without one. Multiple active Owners are allowed; the invariant is at least one active Owner.
 
 ## 6. Organization authorization and role grants
 
@@ -302,7 +302,7 @@ The policy handler checks the `organizationRoleId` route value, and invitation c
 
 - **Organization roles:** `HasData` in `OrganizationRoleConfiguration`; fixed IDs and values; inserts are generated by a future migration. No parallel runtime mechanism.
 - **PlatformAdmin:** `PlatformRoleSeeder` uses `RoleManager`, idempotently checking whether the role exists. Its ID is a runtime `Guid`, not `HasData`; no users are automatically assigned this role.
-- The Identity startup seeder requires a database with the necessary tables already created. It does not replace the first migration or `database update`.
+- The Identity startup seeder requires a database with the necessary tables already created. It does not replace the first migration or `database update`. The API currently executes the idempotent seeder during every startup before `app.Run()`, so first deployment must provision the database/schema and apply migrations before starting the API. Recommended order: create/apply migration; ensure Identity schema/tables exist; start the API and let the seeder run; then route traffic to the API. Starting the API before the initial migration can fail because `AspNetRoles` is missing.
 - `DefaultConnection` is used for SQL Server; do not put credentials in source code or committed documentation.
 
 ## 8. Dates, enums, filters, and EF conventions
@@ -353,8 +353,9 @@ These numeric values are part of the persistence contract; changing or reorderin
 - Table configurations: `src/Infrastructure/Persistence/Configurations/`.
 - Domain entities and enums: `src/Domain/Entities/` and `src/Domain/Enums/`.
 - Onboarding: `src/Infrastructure/Persistence/Services/OrganizationOnboardingService.cs` and `src/Application/Features/`.
-- Authorization: `src/Infrastructure/Authorization/`.
-- Global role seeder: `src/Infrastructure/Identity/PlatformRoleSeeder.cs` and `src/Enterprise-CRM-Back/Program.cs`.
+- Authorization: `src/Infrastructure/Authorization/Handlers/`, `Policies/`, and `Requirements/`.
+- Identity: `src/Infrastructure/Identity/Models/`, `Services/`, and `Seeding/`.
+- Global role seeder: `src/Infrastructure/Identity/Seeding/PlatformRoleSeeder.cs` and `src/Enterprise-CRM-Back/Program.cs`.
 - Model and onboarding tests: `tests/IntegrationTests/ApplicationModelTests.cs` and `tests/IntegrationTests/OrganizationOnboardingTests.cs`.
 
 ## 11. First migration

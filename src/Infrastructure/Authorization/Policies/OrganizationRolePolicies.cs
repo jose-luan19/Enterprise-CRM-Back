@@ -1,7 +1,8 @@
 using Domain.Constants;
+using Infrastructure.Authorization.Requirements;
 using Microsoft.AspNetCore.Authorization;
 
-namespace Infrastructure.Authorization;
+namespace Infrastructure.Authorization.Policies;
 
 public static class OrganizationRolePolicies
 {

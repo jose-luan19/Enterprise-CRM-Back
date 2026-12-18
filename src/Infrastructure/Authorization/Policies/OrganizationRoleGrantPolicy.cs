@@ -1,6 +1,6 @@
 using Domain.Constants;
 
-namespace Infrastructure.Authorization;
+namespace Infrastructure.Authorization.Policies;
 
 public static class OrganizationRoleGrantPolicy
 {
