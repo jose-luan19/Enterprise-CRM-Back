@@ -24,7 +24,6 @@ namespace Domain.Entities
         public virtual Organization Organization { get; private set; } = null!;
         public Guid CustomerId { get; private set; }
         public virtual Customer Customer { get; private set; } = null!;
-        public Guid? ContactId { get; private set; }
         public Guid PipelineStageId { get; private set; }
         public virtual PipelineStage PipelineStage { get; private set; } = null!;
         public Guid? AssignedToUserId { get; private set; }

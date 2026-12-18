@@ -5,10 +5,6 @@ namespace Domain.Entities
 {
     public class AuditLog : BaseEntity
     {
-        public AuditLog()
-        {
-        }
-
         public AuditLog(Guid organizationId, Guid? userId, AuditActorTypesEnum actorType,
             string entityName, Guid entityId, string action,
             string? oldValues = null, string? newValues = null)
