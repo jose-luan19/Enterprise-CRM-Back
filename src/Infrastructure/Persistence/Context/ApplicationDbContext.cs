@@ -47,6 +47,23 @@ namespace Infrastructure.Persistence.Context
             modelBuilder.Entity<ApplicationUser>()
                 .ToTable("AspNetUsers", "identity");
 
+            modelBuilder.Entity<IdentityRole<Guid>>()
+                .ToTable("AspNetRoles", "identity");
+
+            modelBuilder.Entity<IdentityUserRole<Guid>>()
+                .ToTable("AspNetUserRoles", "identity");
+
+            modelBuilder.Entity<IdentityUserClaim<Guid>>()
+                .ToTable("AspNetUserClaims", "identity");
+
+            modelBuilder.Entity<IdentityUserLogin<Guid>>()
+                .ToTable("AspNetUserLogins", "identity");
+
+            modelBuilder.Entity<IdentityRoleClaim<Guid>>()
+                .ToTable("AspNetRoleClaims", "identity");
+
+            modelBuilder.Entity<IdentityUserToken<Guid>>()
+                .ToTable("AspNetUserTokens", "identity");
         }
 
         public override int SaveChanges()

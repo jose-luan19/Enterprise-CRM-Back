@@ -4,6 +4,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Context;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -46,6 +47,33 @@ public class UserForeignKeyModelTests
         {
             Assert.Equal(DeleteBehavior.Restrict, userForeignKeys[key].DeleteBehavior);
             Assert.Equal(isRequired, userForeignKeys[key].IsRequired);
+        }
+    }
+
+    [Fact]
+    public void IdentityTables_AreMappedToIdentitySchema()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite("Data Source=:memory:")
+            .Options;
+        using var context = new ApplicationDbContext(options, new TestActorService());
+
+        var expectedTables = new Dictionary<Type, string>
+        {
+            [typeof(ApplicationUser)] = "AspNetUsers",
+            [typeof(IdentityRole<Guid>)] = "AspNetRoles",
+            [typeof(IdentityUserRole<Guid>)] = "AspNetUserRoles",
+            [typeof(IdentityUserClaim<Guid>)] = "AspNetUserClaims",
+            [typeof(IdentityUserLogin<Guid>)] = "AspNetUserLogins",
+            [typeof(IdentityRoleClaim<Guid>)] = "AspNetRoleClaims",
+            [typeof(IdentityUserToken<Guid>)] = "AspNetUserTokens"
+        };
+
+        foreach (var (entityType, expectedTable) in expectedTables)
+        {
+            var metadata = context.Model.FindEntityType(entityType)!;
+            Assert.Equal(expectedTable, metadata.GetTableName());
+            Assert.Equal("identity", metadata.GetSchema());
         }
     }
 
