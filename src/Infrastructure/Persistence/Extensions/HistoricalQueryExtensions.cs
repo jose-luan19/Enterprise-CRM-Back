@@ -17,7 +17,7 @@ public static class HistoricalQueryExtensions
         this IQueryable<Activity> query)
     {
         return query
-            .IgnoreQueryFilters(["CustomerSoftDelete"])
+            .IgnoreQueryFilters(["CustomerSoftDelete", "ActivityCustomerSoftDelete"])
             .Include(activity => activity.Customer);
     }
 }

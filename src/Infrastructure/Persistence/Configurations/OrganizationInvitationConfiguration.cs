@@ -33,6 +33,7 @@ public sealed class OrganizationInvitationConfiguration : IEntityTypeConfigurati
             .IsRequired();
         builder.Property(invitation => invitation.Status)
             .HasConversion<int>()
+            .HasSentinel(InvitationStatusEnum.Pending)
             .HasDefaultValue(InvitationStatusEnum.Pending)
             .IsRequired();
 

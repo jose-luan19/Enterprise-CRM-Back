@@ -14,6 +14,7 @@ public sealed class OrganizationMemberConfiguration : IEntityTypeConfiguration<O
 
         builder.Property(member => member.Status)
             .HasConversion<int>()
+            .HasSentinel(MembershipStatusEnum.Pending)
             .HasDefaultValue(MembershipStatusEnum.Pending)
             .IsRequired();
         builder.Property(member => member.OrganizationRoleId)

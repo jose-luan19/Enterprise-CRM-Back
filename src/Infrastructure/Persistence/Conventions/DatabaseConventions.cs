@@ -65,6 +65,9 @@ public static class DatabaseConventions
         builder.Entity<Customer>()
             .HasQueryFilter("CustomerSoftDelete", customer => !customer.IsDeleted);
 
+        builder.Entity<Activity>()
+            .HasQueryFilter("ActivityCustomerSoftDelete", activity => !activity.Customer.IsDeleted);
+
         builder.Entity<Opportunity>()
             .HasQueryFilter("OpportunitySoftDelete", opportunity => !opportunity.IsDeleted);
 

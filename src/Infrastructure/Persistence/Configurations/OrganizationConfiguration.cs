@@ -22,6 +22,7 @@ public sealed class OrganizationConfiguration : IEntityTypeConfiguration<Organiz
             .IsRequired();
         builder.Property(organization => organization.Status)
             .HasConversion<int>()
+            .HasSentinel(OrganizationStatusEnum.Active)
             .HasDefaultValue(OrganizationStatusEnum.Active)
             .IsRequired();
 

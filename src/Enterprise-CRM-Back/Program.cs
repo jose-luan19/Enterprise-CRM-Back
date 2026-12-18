@@ -1,7 +1,6 @@
 using Application.IoC;
 using Enterprise_CRM_Back.ExceptionHandling;
 using Infrastructure.Auditing;
-using Infrastructure.Identity.Models;
 using Infrastructure.Identity.Seeding;
 using Infrastructure.IoC;
 
