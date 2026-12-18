@@ -1,6 +1,8 @@
 using Application.Interfaces;
+using Infrastructure.Auditing;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Context;
+using Infrastructure.Persistence.Interceptors;
 using Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +17,8 @@ public static class ConfigurationDependency
         IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
+        services.AddScoped<RequestAuditContext>();
+        services.AddScoped<AuditSaveChangesInterceptor>();
 
         #region Repositories
         services.AddScoped<IOrganizationMemberRepository, OrganizationMemberRepository>();
@@ -25,10 +29,10 @@ public static class ConfigurationDependency
         #endregion
 
         #region Database
-        services.AddDbContext<ApplicationDbContext>(options =>
+        services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
                 options.UseSqlServer(
-                    configuration.GetConnectionString("DefaultConnection")
-                )
+                        configuration.GetConnectionString("DefaultConnection"))
+                    .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>())
             );
         #endregion
 

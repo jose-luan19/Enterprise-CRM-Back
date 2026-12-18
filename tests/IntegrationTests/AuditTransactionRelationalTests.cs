@@ -2,8 +2,10 @@ using Application.Interfaces;
 using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
+using Infrastructure.Auditing;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Context;
+using Infrastructure.Persistence.Interceptors;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using SystemTask = System.Threading.Tasks.Task;
@@ -17,10 +19,13 @@ public class AuditTransactionRelationalTests
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
+        var actorService = new SystemActorService();
+        var requestAuditContext = new RequestAuditContext();
+        requestAuditContext.Begin(Guid.NewGuid(), null, "DELETE", "/customers/{id}");
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlite(connection)
+            .AddInterceptors(new AuditSaveChangesInterceptor(actorService, requestAuditContext))
             .Options;
-        var actorService = new SystemActorService();
         Guid customerId;
 
         await using (var context = new ApplicationDbContext(options, actorService))
@@ -61,7 +66,50 @@ public class AuditTransactionRelationalTests
             .SingleAsync(customer => customer.Id == customerId);
 
         Assert.False(persistedCustomer.IsDeleted);
-        Assert.Empty(await verificationContext.AuditLogs.ToListAsync());
+        Assert.DoesNotContain(
+            await verificationContext.AuditLogs.ToListAsync(),
+            auditLog => auditLog.Action == "SoftDeleted");
+    }
+
+    [Fact]
+    public async SystemTask SaveChanges_AuditsEffectiveChangesWithCorrelationIdOnly()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+
+        var actorService = new SystemActorService();
+        var correlationId = Guid.NewGuid();
+        var requestAuditContext = new RequestAuditContext();
+        requestAuditContext.Begin(correlationId, null, "PUT", "/organizations/{id}");
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite(connection)
+            .AddInterceptors(new AuditSaveChangesInterceptor(actorService, requestAuditContext))
+            .Options;
+
+        await using var context = new ApplicationDbContext(options, actorService);
+        await context.Database.EnsureCreatedAsync();
+
+        var organization = new Organization();
+        context.Organizations.Add(organization);
+        SetValue(context, organization, nameof(Organization.Name), "Audit Test Org");
+        SetValue(context, organization, nameof(Organization.Document), "ORG-AUDIT-TEST");
+        await context.SaveChangesAsync();
+
+        SetValue(context, organization, nameof(Organization.Name), "Updated Audit Test Org");
+        await context.SaveChangesAsync();
+
+        context.Entry(organization).Property(nameof(Organization.Name)).IsModified = true;
+        await context.SaveChangesAsync();
+
+        var auditLogs = await context.AuditLogs
+            .OrderBy(auditLog => auditLog.CreatedAt)
+            .ToListAsync();
+
+        Assert.Equal(new[] { "Created", "Updated" }, auditLogs.Select(auditLog => auditLog.Action));
+        Assert.All(auditLogs, auditLog => Assert.Equal(correlationId, auditLog.CorrelationId));
+        Assert.Contains("Audit Test Org", auditLogs[0].NewValues);
+        Assert.Contains("Audit Test Org", auditLogs[1].OldValues);
+        Assert.Contains("Updated Audit Test Org", auditLogs[1].NewValues);
     }
 
     private static void SetValue<TEntity, TValue>(

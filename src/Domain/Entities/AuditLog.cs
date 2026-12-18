@@ -7,7 +7,7 @@ namespace Domain.Entities
     {
         public AuditLog(Guid organizationId, Guid? userId, AuditActorTypesEnum actorType,
             string entityName, Guid entityId, string action,
-            string? oldValues = null, string? newValues = null)
+            string? oldValues = null, string? newValues = null, Guid? correlationId = null)
         {
             if (actorType is not AuditActorTypesEnum.User and not AuditActorTypesEnum.System)
             {
@@ -32,6 +32,7 @@ namespace Domain.Entities
             Action = action;
             OldValues = oldValues;
             NewValues = newValues;
+            CorrelationId = correlationId;
         }
 
         public Guid OrganizationId { get; private set; }
@@ -43,5 +44,6 @@ namespace Domain.Entities
         public string Action { get; private set; } = null!;
         public string? OldValues { get; private set; }
         public string? NewValues { get; private set; }
+        public Guid? CorrelationId { get; private set; }
     }
 }

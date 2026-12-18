@@ -1,7 +1,6 @@
 using System.Security.AccessControl;
 using Application.Interfaces;
 using Domain.Entities;
-using Domain.Entities.AbstractEntities;
 using Domain.Interfaces;
 using Infrastructure.Identity;
 using Infrastructure.Persistence.Context;
@@ -99,17 +98,9 @@ public static class DatabaseConventions
                         "An actor service is required to audit soft deletions.");
                 }
                 var actor = currentActorService.GetRequiredActor();
-                var organizationId = GetOrganizationId(entry.Entity);
 
                 softDeletable.SoftDelete(actor.UserId);
                 entry.State = EntityState.Modified;
-                context.AuditLogs.Add(new AuditLog(
-                    organizationId,
-                    actor.UserId,
-                    actor.Type,
-                    entry.Entity.GetType().Name,
-                    GetEntityId(entry.Entity),
-                    "SoftDeleted"));
             }
             else if (entry.Entity is RefreshToken)
             {
@@ -129,55 +120,16 @@ public static class DatabaseConventions
                             Equals(entry.Property(nameof(ISoftDeletable.IsDeleted)).CurrentValue, false))
             .ToList();
 
-        foreach (var entry in restoredEntries)
+        if (restoredEntries.Count > 0)
         {
-            var entityName = entry.Entity.GetType().Name;
-            var entityId = GetEntityId(entry.Entity);
-            var restoreAuditAlreadyPending = context.ChangeTracker.Entries<AuditLog>()
-                .Any(auditEntry => auditEntry.State == EntityState.Added &&
-                                   auditEntry.Entity.Action == "Restored" &&
-                                   auditEntry.Entity.EntityName == entityName &&
-                                   auditEntry.Entity.EntityId == entityId);
-            if (restoreAuditAlreadyPending)
-            {
-                continue;
-            }
-
             if (currentActorService is null)
             {
                 throw new InvalidOperationException(
                     "An actor service is required to audit soft-deleted entity restorations.");
             }
 
-            var actor = currentActorService.GetRequiredActor();
-            context.AuditLogs.Add(new AuditLog(
-                GetOrganizationId(entry.Entity),
-                actor.UserId,
-                actor.Type,
-                entityName,
-                entityId,
-                "Restored"));
+            currentActorService.GetRequiredActor();
         }
-    }
-
-    private static Guid GetOrganizationId(object entity)
-    {
-        return entity switch
-        {
-            Customer customer => customer.OrganizationId,
-            Opportunity opportunity => opportunity.OrganizationId,
-            Domain.Entities.Task task => task.OrganizationId,
-            _ => throw new InvalidOperationException(
-                $"Soft-deletable entity '{entity.GetType().Name}' has no organization audit mapping.")
-        };
-    }
-
-    private static Guid GetEntityId(object entity)
-    {
-        return entity is BaseEntity baseEntity
-            ? baseEntity.Id
-            : throw new InvalidOperationException(
-                $"Soft-deletable entity '{entity.GetType().Name}' has no base entity identifier.");
     }
 
 }

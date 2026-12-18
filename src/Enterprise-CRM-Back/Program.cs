@@ -1,6 +1,7 @@
 
 using Application;
 using Enterprise_CRM_Back.ExceptionHandling;
+using Infrastructure.Auditing;
 using Infrastructure.IoC;
 
 namespace Enterprise_CRM_Back
@@ -35,10 +36,10 @@ namespace Enterprise_CRM_Back
             }
 
             app.UseExceptionHandler();
+            app.UseRouting();
+            app.UseMiddleware<RequestAuditMiddleware>();
             app.UseHttpsRedirection();
-
             app.UseAuthorization();
-
 
             app.MapControllers();
 

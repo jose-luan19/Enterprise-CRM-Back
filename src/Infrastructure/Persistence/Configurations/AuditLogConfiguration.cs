@@ -16,6 +16,8 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
             .IsRequired(false);
         builder.Property(auditLog => auditLog.ActorType)
             .IsRequired();
+        builder.Property(auditLog => auditLog.CorrelationId)
+            .IsRequired(false);
 
         builder.HasOne<Infrastructure.Identity.ApplicationUser>()
             .WithMany()
