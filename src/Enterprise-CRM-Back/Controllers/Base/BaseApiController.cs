@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Enterprise_CRM_Back.Controllers;
+namespace Enterprise_CRM_Back.Controllers.Base;
 
 [ApiController]
 [Authorize]

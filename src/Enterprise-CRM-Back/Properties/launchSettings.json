@@ -30,8 +30,8 @@
       },
       "publishAllPorts": true,
       "useSSL": true,
-      "httpPort": 81,
-      "sslPort": 80,
+      "httpPort": 5054,
+      "sslPort": 7217,
       "containerName": "crm-back"
     }
   },

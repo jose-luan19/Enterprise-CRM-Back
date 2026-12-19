@@ -1,7 +1,9 @@
+using System.Reflection.Emit;
 using Application.Interfaces;
 using Infrastructure.Auditing;
 using Infrastructure.Authorization.Handlers;
 using Infrastructure.Authorization.Policies;
+using Infrastructure.Identity.Configuration;
 using Infrastructure.Identity.Models;
 using Infrastructure.Identity.Services;
 using Infrastructure.Persistence.Context;
@@ -12,6 +14,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Infrastructure.IoC;
 
@@ -19,7 +22,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration, IHostEnvironment environment)
     {
         #region Interceptor
         services.AddScoped<AuditSaveChangesInterceptor>();
@@ -30,10 +33,11 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUserContext, HttpContextCurrentUserContext>();
         services.AddScoped<RequestAuditContext>();
         services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
-                options.UseSqlServer(
-                        configuration.GetConnectionString("DefaultConnection"))
-                    .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>())
-            );
+            {
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+                options.UseOpenIddict<Guid>();
+                options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
+            });
 
         services.AddIdentity<ApplicationUser, IdentityRole<Guid>>( options =>
             {
@@ -53,6 +57,11 @@ public static class DependencyInjection
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
+
+            services.AddOpenIddictConfiguration(
+                configuration,
+                environment);
+
         #endregion
 
         #region Authorization

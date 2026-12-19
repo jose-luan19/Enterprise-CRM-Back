@@ -19,8 +19,7 @@ namespace Enterprise_CRM_Back
             builder.Services.AddProblemDetails();
             builder.Services.AddApplication();
             builder.Services.AddOpenApi();
-            builder.Services.AddInfrastructure(builder.Configuration);
-            builder.Services.AddJwtAuthentication(builder.Configuration);
+            builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
             var app = builder.Build();
 
@@ -34,8 +33,8 @@ namespace Enterprise_CRM_Back
             }
 
             app.UseExceptionHandler();
-            app.UseRouting();
             app.UseHttpsRedirection();
+            app.UseRouting();
             app.UseAuthentication();
             app.UseMiddleware<RequestAuditMiddleware>();
             app.UseAuthorization();
@@ -46,7 +45,7 @@ namespace Enterprise_CRM_Back
                 await PlatformRoleSeeder.SeedAsync(scope.ServiceProvider);
             }
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }

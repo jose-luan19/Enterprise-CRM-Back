@@ -5,6 +5,7 @@ using Infrastructure.Persistence.Conventions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.EntityFrameworkCore.Models;
 using TaskEntity = Domain.Entities.Task;
 
 namespace Infrastructure.Persistence.Context
@@ -65,6 +66,18 @@ namespace Infrastructure.Persistence.Context
 
             modelBuilder.Entity<IdentityUserToken<Guid>>()
                 .ToTable("AspNetUserTokens", "identity");
+
+            modelBuilder.Entity<OpenIddictEntityFrameworkCoreApplication<Guid>>()
+                .ToTable("OpenIddictApplications", "identity");
+
+            modelBuilder.Entity<OpenIddictEntityFrameworkCoreAuthorization<Guid>>()
+                .ToTable("OpenIddictAuthorizations", "identity");
+
+            modelBuilder.Entity<OpenIddictEntityFrameworkCoreScope<Guid>>()
+                .ToTable("OpenIddictScopes", "identity");
+
+            modelBuilder.Entity<OpenIddictEntityFrameworkCoreToken<Guid>>()
+                .ToTable("OpenIddictTokens", "identity");
         }
 
         public override int SaveChanges()
