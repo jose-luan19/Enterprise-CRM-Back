@@ -27,40 +27,40 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
 
         context.Customers.Add(customer);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken );
 
         context.Customers.Remove(customer);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(customer.IsDeleted);
         Assert.NotNull(customer.DeletedAt);
         Assert.True(customer.DeletedByUserId.HasValue);
         Assert.Equal(DateTimeKind.Utc, customer.DeletedAt.Value.Kind);
-        Assert.Empty(await context.Customers.ToListAsync());
+        Assert.Empty(await context.Customers.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
-        var auditLog = await context.AuditLogs.SingleAsync(log => log.Action == "SoftDeleted");
+        var auditLog = await context.AuditLogs.SingleAsync(log => log.Action == "SoftDeleted", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(customer.DeletedByUserId, auditLog.UserId);
         Assert.Equal(AuditActorTypesEnum.User, auditLog.ActorType);
         Assert.Equal(nameof(Customer), auditLog.EntityName);
         Assert.Equal(customer.Id, auditLog.EntityId);
         Assert.Equal(customer.OrganizationId, auditLog.OrganizationId);
 
-        await context.SaveChangesAsync();
-        Assert.Equal(2, await context.AuditLogs.CountAsync());
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(2, await context.AuditLogs.CountAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         var deleted = await context.Customers
             .IgnoreQueryFilters()
-            .SingleAsync();
+            .SingleAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(deleted.IsDeleted);
 
         deleted.Restore();
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Single(await context.Customers.ToListAsync());
-        Assert.Equal(3, await context.AuditLogs.CountAsync());
+        Assert.Single(await context.Customers.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Equal(3, await context.AuditLogs.CountAsync(cancellationToken: TestContext.Current.CancellationToken));
 
-        var restoreAuditLog = await context.AuditLogs.SingleAsync(log => log.Action == "Restored");
+        var restoreAuditLog = await context.AuditLogs.SingleAsync(log => log.Action == "Restored", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(actorUserId, restoreAuditLog.UserId);
         Assert.Equal(AuditActorTypesEnum.User, restoreAuditLog.ActorType);
         Assert.Equal(nameof(Customer), restoreAuditLog.EntityName);
@@ -104,11 +104,11 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
 
         context.Customers.Add(customer);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
         context.Customers.Remove(customer);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        var auditLog = await context.AuditLogs.SingleAsync(log => log.Action == "SoftDeleted");
+        var auditLog = await context.AuditLogs.SingleAsync(log => log.Action == "SoftDeleted", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(AuditActorTypesEnum.System, auditLog.ActorType);
         Assert.Null(auditLog.UserId);
         Assert.Null(customer.DeletedByUserId);
@@ -123,16 +123,16 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
 
         context.Customers.Add(customer);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         context.Customers.Remove(customer);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => context.SaveChangesAsync());
+            () => context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.False(customer.IsDeleted);
-        Assert.Single(await context.Customers.ToListAsync());
-        Assert.Empty(await context.AuditLogs.ToListAsync());
+        Assert.Single(await context.Customers.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Empty(await context.AuditLogs.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -144,9 +144,9 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), CustomerTypesEnum.Individual, CustomerStatusEnum.Inactive);
 
         context.Customers.Add(customer);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Single(await context.Customers.ToListAsync());
+        Assert.Single(await context.Customers.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
         Assert.False(customer.IsDeleted);
     }
 
@@ -159,13 +159,13 @@ public class SoftDeleteIntegrationTests
             "Enterprise deal", "USD", OpportunityStatusEnum.Open);
 
         context.Opportunities.Add(opportunity);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         context.Opportunities.Remove(opportunity);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Empty(await context.Opportunities.ToListAsync());
-        Assert.True((await context.Opportunities.IgnoreQueryFilters().SingleAsync()).IsDeleted);
+        Assert.Empty(await context.Opportunities.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        Assert.True((await context.Opportunities.IgnoreQueryFilters().SingleAsync(cancellationToken: TestContext.Current.CancellationToken)).IsDeleted);
     }
 
     [Fact]
@@ -176,13 +176,13 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), "Call customer", TaskStatusEnum.Pending, TaskPriorityEnum.High);
 
         context.Tasks.Add(task);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         context.Tasks.Remove(task);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Empty(await context.Tasks.ToListAsync());
-        Assert.True((await context.Tasks.IgnoreQueryFilters().SingleAsync()).IsDeleted);
+        Assert.Empty(await context.Tasks.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        Assert.True((await context.Tasks.IgnoreQueryFilters().SingleAsync(cancellationToken: TestContext.Current.CancellationToken)).IsDeleted);
     }
 
     [Fact]
@@ -194,12 +194,12 @@ public class SoftDeleteIntegrationTests
             nameof(Customer), Guid.NewGuid(), "Updated");
 
         context.AuditLogs.Add(auditLog);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         context.AuditLogs.Remove(auditLog);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => context.SaveChangesAsync());
+            () => context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -211,12 +211,12 @@ public class SoftDeleteIntegrationTests
             nameof(Customer), Guid.NewGuid(), "Updated");
 
         context.AuditLogs.Add(auditLog);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         context.Entry(auditLog).Property(entry => entry.Action).CurrentValue = "Tampered";
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => context.SaveChangesAsync());
+            () => context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -227,12 +227,12 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), Guid.NewGuid().ToString("N"), DateTime.UtcNow.AddDays(1));
 
         context.RefreshTokens.Add(refreshToken);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         context.RefreshTokens.Remove(refreshToken);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Empty(await context.RefreshTokens.ToListAsync());
+        Assert.Empty(await context.RefreshTokens.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     private static ApplicationDbContext CreateContext(Guid userId)

@@ -25,7 +25,7 @@ public sealed class OrganizationOnboardingTests
             owner.Id, "Owner Organization", "ORG-OWNER", null, CancellationToken.None);
 
         var membership = await database.Context.OrganizationMembers
-            .SingleAsync(member => member.OrganizationId == organization.Id && member.UserId == owner.Id);
+            .SingleAsync(member => member.OrganizationId == organization.Id && member.UserId == owner.Id, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(OrganizationRoleType.Owner, membership.OrganizationRoleId);
         Assert.Equal(MembershipStatusEnum.Active, membership.Status);
     }
@@ -43,7 +43,7 @@ public sealed class OrganizationOnboardingTests
 
         Assert.Empty(await database.Context.OrganizationMembers
             .Where(member => member.OrganizationId == organization.Id && member.UserId != owner.Id)
-            .ToListAsync());
+            .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         var acceptedMembership = await database.OnboardingService.AcceptInvitationAsync(
             invitation.Token, "New", "User", "ValidPassword123!", CancellationToken.None);
@@ -51,7 +51,7 @@ public sealed class OrganizationOnboardingTests
         Assert.Equal(OrganizationRoleType.Sales, acceptedMembership.OrganizationRoleId);
         Assert.Equal(MembershipStatusEnum.Active, acceptedMembership.Status);
         Assert.Equal(invitation.Invitation.Id,
-            (await database.Context.OrganizationInvitations.SingleAsync()).Id);
+            (await database.Context.OrganizationInvitations.SingleAsync(cancellationToken: TestContext.Current.CancellationToken)).Id);
         Assert.Equal(InvitationStatusEnum.Accepted, invitation.Invitation.Status);
         Assert.Equal("new-user@example.com", (await database.UserManager.FindByIdAsync(
             acceptedMembership.UserId.ToString()))!.Email);
@@ -78,7 +78,7 @@ public sealed class OrganizationOnboardingTests
 
         Assert.Equal(existingUser.Id, membership.UserId);
         Assert.Equal(OrganizationRoleType.Manager, membership.OrganizationRoleId);
-        Assert.Equal(2, await database.UserManager.Users.CountAsync());
+        Assert.Equal(2, await database.UserManager.Users.CountAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -92,13 +92,13 @@ public sealed class OrganizationOnboardingTests
         var invitation = await database.OnboardingService.CreateInvitationAsync(
             owner.Id, organization.Id, OrganizationRoleType.Viewer, existingUser.Email!,
             DateTime.UtcNow.AddHours(1), CancellationToken.None);
-
+        
         await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
             invitation.Token, null, null, null, CancellationToken.None));
         Assert.Equal(InvitationStatusEnum.Pending, invitation.Invitation.Status);
         Assert.Empty(await database.Context.OrganizationMembers
             .Where(member => member.OrganizationId == organization.Id && member.UserId == existingUser.Id)
-            .ToListAsync());
+            .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class OrganizationOnboardingTests
         Assert.Equal(InvitationStatusEnum.Pending, invitation.Invitation.Status);
         Assert.Empty(await database.Context.OrganizationMembers
             .Where(member => member.OrganizationId == organization.Id && member.UserId == invitedUser.Id)
-            .ToListAsync());
+            .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public sealed class OrganizationOnboardingTests
         Assert.Equal(InvitationStatusEnum.Pending, invitation.Invitation.Status);
         Assert.Empty(await database.Context.OrganizationMembers
             .Where(member => member.OrganizationId == organization.Id && member.UserId == invitedUser.Id)
-            .ToListAsync());
+            .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class OrganizationOnboardingTests
             organization.Id, invitedUser.Id, OrganizationRoleType.Viewer, originalJoinTime);
         oldMembership.Remove();
         database.Context.OrganizationMembers.Add(oldMembership);
-        await database.Context.SaveChangesAsync();
+        await database.Context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var invitation = await database.OnboardingService.CreateInvitationAsync(
             owner.Id, organization.Id, OrganizationRoleType.Admin, invitedUser.Email!,
@@ -174,7 +174,7 @@ public sealed class OrganizationOnboardingTests
         Assert.Equal(MembershipStatusEnum.Active, reactivated.Status);
         Assert.Equal(originalJoinTime, reactivated.JoinedAt);
         Assert.Equal(2, await database.Context.OrganizationMembers
-            .CountAsync(member => member.OrganizationId == organization.Id));
+            .CountAsync(member => member.OrganizationId == organization.Id, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -189,13 +189,13 @@ public sealed class OrganizationOnboardingTests
             DateTime.UtcNow.AddHours(1), CancellationToken.None);
         database.Context.Entry(expiredInvitation.Invitation)
             .Property(invitation => invitation.ExpiresAt).CurrentValue = DateTime.UtcNow.AddSeconds(-1);
-        await database.Context.SaveChangesAsync();
+        await database.Context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var revokedInvitation = await database.OnboardingService.CreateInvitationAsync(
             owner.Id, organization.Id, OrganizationRoleType.Viewer, "revoked@example.com",
             DateTime.UtcNow.AddHours(1), CancellationToken.None);
         revokedInvitation.Invitation.Revoke();
-        await database.Context.SaveChangesAsync();
+        await database.Context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
             expiredInvitation.Token, "Expired", "User", "ValidPassword123!", CancellationToken.None));
@@ -203,7 +203,7 @@ public sealed class OrganizationOnboardingTests
             revokedInvitation.Token, "Revoked", "User", "ValidPassword123!", CancellationToken.None));
         Assert.Empty(await database.Context.OrganizationMembers
             .Where(member => member.OrganizationId == organization.Id && member.UserId != owner.Id)
-            .ToListAsync());
+            .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public sealed class OrganizationOnboardingTests
             owner.Id, "Duplicate Organization", "ORG-DUPLICATE", null, CancellationToken.None);
         database.Context.OrganizationMembers.Add(new OrganizationMember(
             organization.Id, invitedUser.Id, OrganizationRoleType.Viewer, DateTime.UtcNow));
-        await database.Context.SaveChangesAsync();
+        await database.Context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var invitation = await database.OnboardingService.CreateInvitationAsync(
             owner.Id, organization.Id, OrganizationRoleType.Sales, invitedUser.Email!,
@@ -227,7 +227,7 @@ public sealed class OrganizationOnboardingTests
         await Assert.ThrowsAsync<BusinessConflictException>(() => database.OnboardingService.AcceptInvitationAsync(
             invitation.Token, null, null, null, CancellationToken.None));
         Assert.Equal(2, await database.Context.OrganizationMembers
-            .CountAsync(member => member.OrganizationId == organization.Id));
+            .CountAsync(member => member.OrganizationId == organization.Id, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]

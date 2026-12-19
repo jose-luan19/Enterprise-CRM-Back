@@ -176,10 +176,10 @@ public sealed class ApplicationModelTests
     public async Task OpportunityCannotReferenceACustomerFromAnotherOrganization()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        await connection.OpenAsync(cancellationToken: TestContext.Current.CancellationToken);
         await using var context = new ApplicationDbContext(
             new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(connection).Options);
-        await context.Database.EnsureCreatedAsync();
+        await context.Database.EnsureCreatedAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var customerOrganization = CreateOrganization(context, "Customer Organization", "ORG-CUSTOMER");
         var opportunityOrganization = CreateOrganization(context, "Opportunity Organization", "ORG-OPPORTUNITY");
@@ -197,26 +197,26 @@ public sealed class ApplicationModelTests
         context.Entry(stage).Property(nameof(PipelineStage.Name)).CurrentValue = "Open";
         context.Entry(stage).Property(nameof(PipelineStage.DisplayOrder)).CurrentValue = 1;
         context.AddRange(user, customer, stage);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var crossTenantOpportunity = new Opportunity(
             opportunityOrganization.Id, customer.Id, stage.Id, "Invalid cross-tenant deal", "USD",
             OpportunityStatusEnum.Open);
         context.Opportunities.Add(crossTenantOpportunity);
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
+        await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public async Task OrganizationAuthorization_RequiresAnActiveMembershipAndMatchingRole()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        await connection.OpenAsync(cancellationToken: TestContext.Current.CancellationToken);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlite(connection)
             .Options;
         await using var context = new ApplicationDbContext(options);
-        await context.Database.EnsureCreatedAsync();
+        await context.Database.EnsureCreatedAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var organization = new Organization("Example", "EXAMPLE-001", null);
         var user = new ApplicationUser
@@ -228,7 +228,7 @@ public sealed class ApplicationModelTests
         var member = new OrganizationMember(
             organization.Id, user.Id, OrganizationRoleType.Viewer, DateTime.UtcNow);
         context.AddRange(organization, user, member);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var httpContext = new DefaultHttpContext();
         httpContext.Request.RouteValues[OrganizationRolePolicies.OrganizationIdRouteValue] = organization.Id.ToString();
@@ -255,13 +255,13 @@ public sealed class ApplicationModelTests
         Assert.False(viewerGrantContext.HasSucceeded);
 
         member.ChangeRole(OrganizationRoleType.Admin);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
         var adminGrantContext = new AuthorizationHandlerContext([grantRequirement], httpContext.User, null);
         await grantHandler.HandleAsync(adminGrantContext);
         Assert.True(adminGrantContext.HasSucceeded);
 
         member.Suspend();
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
         var suspendedContext = new AuthorizationHandlerContext([requirement], httpContext.User, null);
         await handler.HandleAsync(suspendedContext);
         Assert.False(suspendedContext.HasSucceeded);
@@ -271,7 +271,7 @@ public sealed class ApplicationModelTests
     public async Task PlatformAdminRoleSeeder_IsIdempotentAndDoesNotAssignTheRole()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        await connection.OpenAsync(cancellationToken: TestContext.Current.CancellationToken);
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddHttpContextAccessor();
@@ -281,14 +281,14 @@ public sealed class ApplicationModelTests
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await context.Database.EnsureCreatedAsync();
+        await context.Database.EnsureCreatedAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         await PlatformRoleSeeder.SeedAsync(scope.ServiceProvider);
         await PlatformRoleSeeder.SeedAsync(scope.ServiceProvider);
 
         Assert.Equal(1, await context.Set<IdentityRole<Guid>>().CountAsync(role =>
-            role.Name == PlatformRoleNames.PlatformAdmin));
-        Assert.Empty(await context.Set<IdentityUserRole<Guid>>().ToListAsync());
+            role.Name == PlatformRoleNames.PlatformAdmin, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Empty(await context.Set<IdentityUserRole<Guid>>().ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     private static Organization CreateOrganization(

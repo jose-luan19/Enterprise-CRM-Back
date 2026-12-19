@@ -19,7 +19,7 @@ public class HistoricalQueriesRelationalTests
     public async SystemTask SoftDeletedCustomer_IsHiddenNormally_ButHistoricalOpportunityAndActivityRemainAvailable()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        await connection.OpenAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Guid organizationId;
         Guid customerId;
@@ -28,7 +28,7 @@ public class HistoricalQueriesRelationalTests
 
         await using (var setupContext = CreateContext(connection))
         {
-            await setupContext.Database.EnsureCreatedAsync();
+            await setupContext.Database.EnsureCreatedAsync(cancellationToken: TestContext.Current.CancellationToken);
 
             var organization = new Organization("Test Organization", "ORG-001", null);
             setupContext.Organizations.Add(organization);
@@ -67,7 +67,7 @@ public class HistoricalQueriesRelationalTests
 
             setupContext.Customers.Add(customer);
             setupContext.Opportunities.Add(opportunity);
-            await setupContext.SaveChangesAsync();
+            await setupContext.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
             organizationId = organization.Id;
             customerId = customer.Id;
@@ -75,29 +75,29 @@ public class HistoricalQueriesRelationalTests
             activityId = activity.Id;
 
             setupContext.Customers.Remove(customer);
-            await setupContext.SaveChangesAsync();
+            await setupContext.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
         }
 
         await using var queryContext = CreateContext(connection);
 
         Assert.Empty(await queryContext.Customers
             .Where(customer => customer.Id == customerId)
-            .ToListAsync());
+            .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         var administrativeCustomer = await queryContext.Customers
             .IgnoreQueryFilters()
-            .SingleAsync(customer => customer.Id == customerId);
+            .SingleAsync(customer => customer.Id == customerId, cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(administrativeCustomer.IsDeleted);
 
         var historicalOpportunity = await queryContext.Opportunities
             .IncludeCustomerForHistory()
-            .SingleAsync(opportunity => opportunity.Id == opportunityId);
+            .SingleAsync(opportunity => opportunity.Id == opportunityId, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(customerId, historicalOpportunity.CustomerId);
         Assert.True(historicalOpportunity.Customer.IsDeleted);
 
         var historicalActivity = await queryContext.Activities
             .IncludeCustomerForHistory()
-            .SingleAsync(activity => activity.Id == activityId);
+            .SingleAsync(activity => activity.Id == activityId, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(customerId, historicalActivity.CustomerId);
         Assert.True(historicalActivity.Customer.IsDeleted);
 
