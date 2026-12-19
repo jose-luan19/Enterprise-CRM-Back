@@ -1,15 +1,15 @@
 using Application.Interfaces;
+using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Auditing;
-using Infrastructure.Persistence.Context;
 using Infrastructure.Identity.Models;
+using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Extensions;
 using Infrastructure.Persistence.Interceptors;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using SystemTask = System.Threading.Tasks.Task;
-using Application.Models.User;
 
 namespace IntegrationTests;
 

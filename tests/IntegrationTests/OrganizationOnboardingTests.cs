@@ -1,9 +1,7 @@
 using Application.Exceptions;
 using Application.Interfaces;
-using Application.Models;
+using Domain.Entities;
 using Domain.Enums;
-using Organization = Domain.Entities.Organization;
-using OrganizationMember = Domain.Entities.OrganizationMember;
 using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Services;
@@ -11,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Task = System.Threading.Tasks.Task;
 
 namespace IntegrationTests;
 

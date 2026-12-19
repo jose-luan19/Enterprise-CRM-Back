@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
+using CrmTask = Domain.Entities.Task;
 using Task = System.Threading.Tasks.Task;
 
 namespace IntegrationTests;
@@ -111,7 +112,7 @@ public sealed class ApplicationModelTests
         {
             typeof(Organization), typeof(OrganizationMember), typeof(OrganizationRole),
             typeof(OrganizationInvitation), typeof(Customer), typeof(Opportunity),
-            typeof(PipelineStage), typeof(Domain.Entities.Task), typeof(Activity), typeof(AuditLog)
+            typeof(PipelineStage), typeof(CrmTask), typeof(Activity), typeof(AuditLog)
         };
 
         foreach (var clrType in entityTypes)
@@ -122,8 +123,8 @@ public sealed class ApplicationModelTests
         AssertCompositeForeignKey<Opportunity, Customer>(context, DeleteBehavior.ClientNoAction,
             nameof(Opportunity.OrganizationId), nameof(Opportunity.CustomerId));
         AssertCompositeForeignKey<Opportunity, PipelineStage>(context, nameof(Opportunity.OrganizationId), nameof(Opportunity.PipelineStageId));
-        AssertCompositeForeignKey<Domain.Entities.Task, Customer>(context, nameof(Domain.Entities.Task.OrganizationId), nameof(Domain.Entities.Task.RelatedCustomerId));
-        AssertCompositeForeignKey<Domain.Entities.Task, Opportunity>(context, nameof(Domain.Entities.Task.OrganizationId), nameof(Domain.Entities.Task.RelatedOpportunityId));
+        AssertCompositeForeignKey<CrmTask, Customer>(context, nameof(CrmTask.OrganizationId), nameof(CrmTask.RelatedCustomerId));
+        AssertCompositeForeignKey<CrmTask, Opportunity>(context, nameof(CrmTask.OrganizationId), nameof(CrmTask.RelatedOpportunityId));
         AssertCompositeForeignKey<Activity, Customer>(context, DeleteBehavior.ClientNoAction,
             nameof(Activity.OrganizationId), nameof(Activity.CustomerId));
         AssertCompositeForeignKey<Activity, Opportunity>(context, nameof(Activity.OrganizationId), nameof(Activity.OpportunityId));

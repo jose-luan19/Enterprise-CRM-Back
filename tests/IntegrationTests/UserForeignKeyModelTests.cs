@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using CrmTask = Domain.Entities.Task;
 
 namespace IntegrationTests;
 
@@ -28,7 +29,9 @@ public class UserForeignKeyModelTests
             [$"{nameof(Customer)}.CreatedByUserId"] = (true, DeleteBehavior.Restrict),
             [$"{nameof(Customer)}.DeletedByUserId"] = (false, DeleteBehavior.Restrict),
             [$"{nameof(Opportunity)}.AssignedToUserId"] = (false, DeleteBehavior.Restrict),
-            [$"{nameof(Domain.Entities.Task)}.AssignedToUserId"] = (false, DeleteBehavior.Restrict),
+            [$"{nameof(Opportunity)}.DeletedByUserId"] = (false, DeleteBehavior.Restrict),
+            [$"{typeof(CrmTask).Name}.AssignedToUserId"] = (false, DeleteBehavior.Restrict),
+            [$"{typeof(CrmTask).Name}.DeletedByUserId"] = (false, DeleteBehavior.Restrict),
             [$"{nameof(Activity)}.UserId"] = (true, DeleteBehavior.Restrict),
             [$"{nameof(RefreshToken)}.UserId"] = (true, DeleteBehavior.Cascade),
             [$"{nameof(OrganizationInvitation)}.CreatedByUserId"] = (true, DeleteBehavior.Restrict)

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Application.Interfaces;
 using Application.Models.User;
 using Domain.Entities;
@@ -9,7 +10,7 @@ using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+using CrmTask = Domain.Entities.Task;
 using SystemTask = System.Threading.Tasks.Task;
 
 namespace IntegrationTests;
@@ -171,7 +172,7 @@ public class SoftDeleteIntegrationTests
     public async SystemTask Task_Delete_Is_Soft_And_Hides_OperationalRecord()
     {
         await using var context = CreateContext(Guid.NewGuid());
-        var task = new Domain.Entities.Task(
+        var task = new CrmTask(
             Guid.NewGuid(), "Call customer", TaskStatusEnum.Pending, TaskPriorityEnum.High);
 
         context.Tasks.Add(task);
