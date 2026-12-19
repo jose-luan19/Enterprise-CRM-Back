@@ -1,5 +1,6 @@
 using Domain.Entities;
 using Domain.Enums;
+using Infrastructure.Identity.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -31,7 +32,7 @@ public sealed class OrganizationMemberConfiguration : IEntityTypeConfiguration<O
             .HasForeignKey(member => member.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
+        builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(member => member.UserId)
             .IsRequired()

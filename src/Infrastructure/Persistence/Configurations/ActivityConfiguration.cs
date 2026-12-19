@@ -1,5 +1,6 @@
 using Domain.Entities;
 using Domain.Enums;
+using Infrastructure.Identity.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -34,7 +35,7 @@ public sealed class ActivityConfiguration : IEntityTypeConfiguration<Activity>
             .HasForeignKey(activity => new { activity.OrganizationId, activity.OpportunityId })
             .HasPrincipalKey(opportunity => new { opportunity.OrganizationId, opportunity.Id })
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
+        builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(activity => activity.UserId)
             .IsRequired()

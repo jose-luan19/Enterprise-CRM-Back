@@ -39,5 +39,10 @@ public sealed class TaskConfiguration : IEntityTypeConfiguration<TaskEntity>
             .HasForeignKey(task => task.AssignedToUserId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(task => task.DeletedByUserId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

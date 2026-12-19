@@ -1,5 +1,6 @@
 using Domain.Entities;
 using Domain.Enums;
+using Infrastructure.Identity.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -22,7 +23,7 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.HasIndex(auditLog => new { auditLog.OrganizationId, auditLog.CreatedAt })
             .HasDatabaseName("IX_AuditLogs_OrganizationId_CreatedAt");
 
-        builder.HasOne<Infrastructure.Identity.Models.ApplicationUser>()
+        builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(auditLog => auditLog.UserId)
             .IsRequired(false)
