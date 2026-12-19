@@ -310,7 +310,7 @@ The policy handler checks the `organizationRoleId` route value, and invitation c
 - `DateTime` and `DateTime?` conversions treat values as UTC: Local values are converted to UTC; `Unspecified` values are marked UTC; materialized values have UTC `Kind`. `DateOnly` is not handled by this converter.
 - Default decimal precision is `decimal(18,2)` when no explicit precision exists. `Opportunity.Amount` explicitly declares `(18,2)`.
 - Explicitly configured enums are stored numerically as `int`; `OrganizationRoleType` identifiers are also `int` in the database.
-- Global soft-delete filters apply to Customer, Opportunity, and Task only. No such filter applies to OrganizationRole or Activity.
+- Entity soft-delete filters apply directly to Customer, Opportunity, and Task. Activity does not support independent soft deletion, but its visibility is affected by the soft-delete status of its related Customer. OrganizationRole has no soft-delete filter.
 - `HistoricalQueryExtensions.IncludeCustomerForHistory()` ignores the named customer soft-delete filters to include historical customer relations for opportunities/activities. It ignores `CustomerSoftDelete` for opportunities and both `CustomerSoftDelete` and `ActivityCustomerSoftDelete` for activities. It does not disable unrelated soft-delete filters.
 - `DatabaseConventions.Apply` runs before `ApplyConfigurationsFromAssembly`; specific configurations explicitly define table/property behavior where needed.
 
