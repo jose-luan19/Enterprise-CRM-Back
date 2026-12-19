@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
   <Project Path="src/Application/Application.csproj" Id="b09eedbb-a2c8-4528-8d24-4abaf3ff08f7">
     <BuildDependency Project="src/Domain/Domain.csproj" />
   </Project>

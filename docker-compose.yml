@@ -1,0 +1,6 @@
+services:
+  enterprise-crm-back.api:
+    image: ${DOCKER_REGISTRY-}enterprisecrmbackapi
+    build:
+      context: .
+      dockerfile: src/Enterprise-CRM-Back/Dockerfile
