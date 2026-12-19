@@ -473,6 +473,13 @@ namespace Infrastructure.Persistence.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
+                        name: "FK_Opportunities_AspNetUsers_DeletedByUserId",
+                        column: x => x.DeletedByUserId,
+                        principalSchema: "identity",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
                         name: "FK_Opportunities_Customers_OrganizationId_CustomerId",
                         columns: x => new { x.OrganizationId, x.CustomerId },
                         principalSchema: "crm",
@@ -571,6 +578,13 @@ namespace Infrastructure.Persistence.Migrations
                     table.ForeignKey(
                         name: "FK_Tasks_AspNetUsers_AssignedToUserId",
                         column: x => x.AssignedToUserId,
+                        principalSchema: "identity",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Tasks_AspNetUsers_DeletedByUserId",
+                        column: x => x.DeletedByUserId,
                         principalSchema: "identity",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
@@ -718,6 +732,12 @@ namespace Infrastructure.Persistence.Migrations
                 column: "AssignedToUserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Opportunities_DeletedByUserId",
+                schema: "crm",
+                table: "Opportunities",
+                column: "DeletedByUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Opportunities_OrganizationId_CustomerId",
                 schema: "crm",
                 table: "Opportunities",
@@ -833,6 +853,12 @@ namespace Infrastructure.Persistence.Migrations
                 schema: "crm",
                 table: "Tasks",
                 column: "AssignedToUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tasks_DeletedByUserId",
+                schema: "crm",
+                table: "Tasks",
+                column: "DeletedByUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Tasks_OrganizationId_IsDeleted",

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261218234803_InitialCreate")]
+    [Migration("20261219110415_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -271,6 +271,8 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssignedToUserId");
+
+                    b.HasIndex("DeletedByUserId");
 
                     b.HasIndex("OrganizationId", "CustomerId");
 
@@ -627,6 +629,8 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AssignedToUserId");
 
+                    b.HasIndex("DeletedByUserId");
+
                     b.HasIndex("OrganizationId", "IsDeleted")
                         .HasDatabaseName("IX_Tasks_OrganizationId_IsDeleted");
 
@@ -964,6 +968,11 @@ namespace Infrastructure.Persistence.Migrations
                         .HasForeignKey("AssignedToUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Domain.Entities.Organization", "Organization")
                         .WithMany()
                         .HasForeignKey("OrganizationId")
@@ -1057,6 +1066,11 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasOne("Infrastructure.Identity.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("AssignedToUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Domain.Entities.Organization", "Organization")

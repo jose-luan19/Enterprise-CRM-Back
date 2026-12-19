@@ -269,6 +269,8 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AssignedToUserId");
 
+                    b.HasIndex("DeletedByUserId");
+
                     b.HasIndex("OrganizationId", "CustomerId");
 
                     b.HasIndex("OrganizationId", "IsDeleted")
@@ -624,6 +626,8 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AssignedToUserId");
 
+                    b.HasIndex("DeletedByUserId");
+
                     b.HasIndex("OrganizationId", "IsDeleted")
                         .HasDatabaseName("IX_Tasks_OrganizationId_IsDeleted");
 
@@ -961,6 +965,11 @@ namespace Infrastructure.Persistence.Migrations
                         .HasForeignKey("AssignedToUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Domain.Entities.Organization", "Organization")
                         .WithMany()
                         .HasForeignKey("OrganizationId")
@@ -1054,6 +1063,11 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasOne("Infrastructure.Identity.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("AssignedToUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Domain.Entities.Organization", "Organization")
