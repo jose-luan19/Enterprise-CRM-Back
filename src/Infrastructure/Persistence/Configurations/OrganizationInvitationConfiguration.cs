@@ -45,11 +45,11 @@ public sealed class OrganizationInvitationConfiguration : IEntityTypeConfigurati
             .HasFilter("[Status] = 1")
             .HasDatabaseName("UX_OrganizationInvitations_PendingEmail");
         builder.HasIndex(invitation => new
-            {
-                invitation.OrganizationId,
-                invitation.Status,
-                invitation.ExpiresAt
-            })
+        {
+            invitation.OrganizationId,
+            invitation.Status,
+            invitation.ExpiresAt
+        })
             .HasDatabaseName("IX_OrganizationInvitations_Status_ExpiresAt");
 
         builder.HasOne(invitation => invitation.Organization)

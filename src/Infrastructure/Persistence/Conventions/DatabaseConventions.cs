@@ -4,7 +4,6 @@ using Domain.Interfaces;
 using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using TaskEntity = Domain.Entities.Task;
 
