@@ -28,7 +28,7 @@ public sealed class OrganizationRoleAuthorizationHandler
     {
         var httpContext = _httpContextAccessor.HttpContext;
         if (httpContext?.User.Identity?.IsAuthenticated != true ||
-            !Guid.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||
+            !Guid.TryParse(context.User.FindFirstValue("sub") ?? context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||
             !Guid.TryParse(Convert.ToString(
                 httpContext.Request.RouteValues[OrganizationRolePolicies.OrganizationIdRouteValue]), out var organizationId))
         {

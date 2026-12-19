@@ -14,6 +14,7 @@ public static class OrganizationRolePolicies
     public const string InviteMember = "Organization.InviteMember";
     public const string OrganizationIdRouteValue = "organizationId";
     public const string OrganizationRoleIdRouteValue = "organizationRoleId";
+    public const string PlatformAdmin = "Platform.Admin";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -32,5 +33,11 @@ public static class OrganizationRolePolicies
                 OrganizationRoleCodes.Manager, OrganizationRoleCodes.Sales, OrganizationRoleCodes.Viewer)));
         options.AddPolicy(InviteMember, policy => policy.Requirements.Add(
             new OrganizationRoleGrantRequirement()));
+        options.AddPolicy(PlatformAdmin, policy =>
+            policy.RequireRole("PlatformAdmin"));
+
+        options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
     }
 }

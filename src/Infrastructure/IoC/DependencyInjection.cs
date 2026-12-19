@@ -21,30 +21,53 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddHttpContextAccessor();
-        services.AddScoped<RequestAuditContext>();
+        #region Interceptor
         services.AddScoped<AuditSaveChangesInterceptor>();
-        services.AddScoped<IAuthorizationHandler, OrganizationRoleAuthorizationHandler>();
-        services.AddScoped<IAuthorizationHandler, OrganizationRoleGrantAuthorizationHandler>();
-        services.AddScoped<ICurrentUserContext, HttpContextCurrentUserContext>();
-
-        #region Services
-        services.AddScoped<IOrganizationOnboardingService, OrganizationOnboardingService>();
-        services.AddScoped<ICurrentActorService, HttpContextCurrentActorService>();
         #endregion
 
-        #region Database
+        #region Context
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUserContext, HttpContextCurrentUserContext>();
+        services.AddScoped<RequestAuditContext>();
         services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
                 options.UseSqlServer(
                         configuration.GetConnectionString("DefaultConnection"))
                     .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>())
             );
-        #endregion
 
-        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
+        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>( options =>
+            {
+                options.User.RequireUniqueEmail = true;
+
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+                options.SignIn.RequireConfirmedEmail = true;
+            })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
+        #endregion
+
+        #region Authorization
         services.AddAuthorization(OrganizationRolePolicies.Configure);
+        #endregion
+
+        #region Handlers
+        services.AddScoped<IAuthorizationHandler, OrganizationRoleAuthorizationHandler>();
+        services.AddScoped<IAuthorizationHandler, OrganizationRoleGrantAuthorizationHandler>();
+        #endregion
+
+        #region Services
+        services.AddScoped<IOrganizationOnboardingService, OrganizationOnboardingService>();
+        services.AddScoped<ICurrentActorService, HttpContextCurrentActorService>();
+        #endregion
 
         return services;
     }
