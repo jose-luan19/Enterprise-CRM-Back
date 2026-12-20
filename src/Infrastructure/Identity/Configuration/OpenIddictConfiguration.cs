@@ -49,6 +49,12 @@ public static class OpenIddictConfiguration
 
                 options.RequireProofKeyForCodeExchange();
 
+                options.Configure(options =>
+                {
+                    options.CodeChallengeMethods.Remove(
+                        OpenIddictConstants.CodeChallengeMethods.Plain);
+                });
+
                 options.RegisterScopes(
                     OpenIddictConstants.Scopes.OpenId,
                     OpenIddictConstants.Scopes.Profile,

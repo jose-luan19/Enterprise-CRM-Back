@@ -24,7 +24,7 @@ public class Program
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
             app.UseSwaggerUI(options =>
             {
                 options.SwaggerEndpoint("/openapi/v1.json", "Enterprise CRM API");
@@ -42,6 +42,10 @@ public class Program
         using (var scope = app.Services.CreateScope())
         {
             await PlatformRoleSeeder.SeedAsync(scope.ServiceProvider);
+            await OpenIddictApplicationSeeder.SeedAsync(
+                scope.ServiceProvider,
+                builder.Configuration,
+                app.Environment);
         }
 
         await app.RunAsync();

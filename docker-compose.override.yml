@@ -5,7 +5,7 @@ services:
       ASPNETCORE_HTTP_PORTS: "8081"
       ASPNETCORE_HTTPS_PORTS: "8080"
       ConnectionStrings__DefaultConnection: Server=sqlserver,1433;Database=Enterprise-CRM;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True
-      OpenIddict__Issuer: https://localhost:8080 
+      OpenIddict__Issuer: "https://localhost:8080/"
       ASPNETCORE_Kestrel__Certificates__Default__Path: "/https/enterprise-crm.pfx"
       ASPNETCORE_Kestrel__Certificates__Default__Password: "${HTTPS_CERT_PASSWORD}"
     ports:
