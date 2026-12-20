@@ -1,4 +1,3 @@
-using System.Reflection.Emit;
 using Application.Interfaces;
 using Infrastructure.Auditing;
 using Infrastructure.Authorization.Handlers;
@@ -15,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using OpenIddict.Validation.AspNetCore;
 
 namespace Infrastructure.IoC;
 
@@ -38,7 +38,9 @@ public static class DependencyInjection
                 options.UseOpenIddict<Guid>();
                 options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
             });
+        #endregion
 
+        #region Authentication
         services.AddIdentity<ApplicationUser, IdentityRole<Guid>>( options =>
             {
                 options.User.RequireUniqueEmail = true;
@@ -61,6 +63,15 @@ public static class DependencyInjection
             services.AddOpenIddictConfiguration(
                 configuration,
                 environment);
+
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme =
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+
+            options.DefaultChallengeScheme =
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+        });
 
         #endregion
 

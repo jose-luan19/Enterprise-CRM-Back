@@ -53,6 +53,7 @@ public static class OpenIddictConfiguration
                     OpenIddictConstants.Scopes.OpenId,
                     OpenIddictConstants.Scopes.Profile,
                     OpenIddictConstants.Scopes.Email,
+                    OpenIddictConstants.Scopes.OfflineAccess,
                     "crm_api");
 
                 // Tempo de vida dos tokens.
