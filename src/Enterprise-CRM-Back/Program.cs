@@ -24,6 +24,17 @@ public class Program
         {
             options.HeaderName = "X-CSRF-TOKEN";
         });
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("Angular", policy =>
+            {
+                policy
+                    .WithOrigins("https://localhost:4200")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials();
+            });
+        });
 
         var app = builder.Build();
 
@@ -39,6 +50,7 @@ public class Program
         app.UseExceptionHandler();
         app.UseHttpsRedirection();
         app.UseRouting();
+        app.UseCors("Angular");
         app.UseAuthentication();
         app.UseMiddleware<RequestAuditMiddleware>();
         app.UseAuthorization();

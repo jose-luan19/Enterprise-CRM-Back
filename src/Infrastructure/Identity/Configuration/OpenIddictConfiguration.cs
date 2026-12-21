@@ -62,12 +62,17 @@ public static class OpenIddictConfiguration
                     OpenIddictConstants.Scopes.OfflineAccess,
                     "crm_api");
 
-                // Tempo de vida dos tokens.
+                options.SetAuthorizationCodeLifetime(
+                    TimeSpan.FromMinutes(5));
+
                 options.SetAccessTokenLifetime(
                     TimeSpan.FromMinutes(10));
 
                 options.SetRefreshTokenLifetime(
                     TimeSpan.FromDays(14));
+
+                options.SetRefreshTokenReuseLeeway(
+                    TimeSpan.FromSeconds(30));
 
                 if (environment.IsDevelopment())
                 {

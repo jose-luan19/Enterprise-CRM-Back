@@ -17,7 +17,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenIddict.Validation.AspNetCore;
-
 namespace Infrastructure.IoC;
 
 public static class DependencyInjection
@@ -43,7 +42,7 @@ public static class DependencyInjection
         #endregion
 
         #region Authentication
-        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>( options =>
+        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
             {
                 options.User.RequireUniqueEmail = true;
 
@@ -61,6 +60,7 @@ public static class DependencyInjection
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
+
         services.ConfigureApplicationCookie(options =>
         {
             options.Cookie.Name = "__Host-EnterpriseCRM.Identity";
@@ -72,6 +72,32 @@ public static class DependencyInjection
 
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
             options.SlidingExpiration = true;
+
+            options.Events.OnRedirectToLogin = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/connect") ||
+                    context.Request.Path.StartsWithSegments("/authentication"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                }
+
+                context.Response.Redirect(context.RedirectUri);
+                return Task.CompletedTask;
+            };
+
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/connect") ||
+                    context.Request.Path.StartsWithSegments("/authentication"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                }
+
+                context.Response.Redirect(context.RedirectUri);
+                return Task.CompletedTask;
+            };
         });
 
         services.AddOpenIddictConfiguration(
@@ -79,13 +105,27 @@ public static class DependencyInjection
                 environment);
 
         services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme =
-                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+            {
+                options.DefaultScheme = "Smart";
+                options.DefaultAuthenticateScheme = "Smart";
+                options.DefaultChallengeScheme = "Smart";
+            })
+            .AddPolicyScheme("Smart", "Identity Cookie or OpenIddict", options =>
+            {
+                options.ForwardDefaultSelector = context =>
+                {
+                    var authorizationHeader = context.Request.Headers.Authorization.ToString();
 
-            options.DefaultChallengeScheme =
-                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
-        });
+                    if (authorizationHeader.StartsWith(
+                            "Bearer ",
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        return OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+                    }
+
+                    return IdentityConstants.ApplicationScheme;
+                };
+            });
 
         #endregion
 

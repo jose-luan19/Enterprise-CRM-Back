@@ -5,6 +5,7 @@ using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using OpenIddict.EntityFrameworkCore.Models;
 using TaskEntity = Domain.Entities.Task;
 
 namespace Infrastructure.Persistence.Conventions;
@@ -103,7 +104,12 @@ public static class DatabaseConventions
                 softDeletable.SoftDelete(actor.UserId);
                 entry.State = EntityState.Modified;
             }
-            else if (entry.Entity is RefreshToken)
+            else if (
+                entry.Entity is RefreshToken ||
+                entry.Entity is OpenIddictEntityFrameworkCoreToken<Guid> ||
+                entry.Entity is OpenIddictEntityFrameworkCoreAuthorization<Guid> ||
+                entry.Entity is OpenIddictEntityFrameworkCoreApplication<Guid> ||
+                entry.Entity is OpenIddictEntityFrameworkCoreScope<Guid>)
             {
                 continue;
             }

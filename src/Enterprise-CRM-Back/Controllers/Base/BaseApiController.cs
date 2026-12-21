@@ -6,7 +6,7 @@ namespace Enterprise_CRM_Back.Controllers.Base;
 
 [ApiController]
 [Authorize]
-[Route("api/[controller]")]
+[Route("[controller]")]
 public abstract class BaseApiController(ISender sender) : ControllerBase
 {
     protected async Task<TResponse> Send<TResponse>(
