@@ -17,6 +17,10 @@
     **/PlatformRoleNames.cs
     **/RequestAuditContext.cs
 	**/Requirements/**/*.cs
+	**/Authorization/Policies/OrganizationRolePolicies.cs
+	**/Identity/Configuration/**/*.cs
+	**/Identity/Models/**/*.cs
+	**/Identity/Seeding/PlatformRoleSeeder.cs
   </ExcludeByFile>
   <ExcludeByAttribute>
     GeneratedCodeAttribute

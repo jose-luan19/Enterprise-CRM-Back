@@ -18,26 +18,29 @@
 
           <ExcludeByAttribute>
             GeneratedCodeAttribute,
-            CompilerGeneratedAttribute
           </ExcludeByAttribute>
 
           <ExcludeByFile>
-            **/Migrations/**/*.cs,
-            **/*ModelSnapshot.cs,
-            **/Entities/**/*.cs,
-            **/Enums/**/*.cs,
-            **/Constants/**/*.cs,
-            **/Interfaces/**/*.cs,
-            **/Models/**/*.cs,
-            **/*Command.cs,
-            **/Requirements/**/*.cs,
-            **/Configurations/**/*.cs,
-            **/IoC/**/*.cs,
-            **/Program.cs,
-            **/BaseApiController.cs,
-            **/BusinessConflictException.cs,
-            **/PlatformRoleNames.cs,
-            **/RequestAuditContext.cs
+			**/Migrations/**/*.cs
+			**/*ModelSnapshot.cs
+			**/Entities/**/*.cs
+			**/Enums/**/*.cs
+			**/Constants/**/*.cs
+			**/Interfaces/**/*.cs
+			**/Models/**/*.cs
+			**/*Command.cs
+			**/Configurations/**/*.cs
+			**/IoC/**/*.cs
+			**/Program.cs
+			**/BaseApiController.cs
+			**/BusinessConflictException.cs
+			**/PlatformRoleNames.cs
+			**/RequestAuditContext.cs
+			**/Requirements/**/*.cs
+			**/Authorization/Policies/OrganizationRolePolicies.cs
+			**/Identity/Configuration/**/*.cs
+			**/Identity/Models/**/*.cs
+			**/Identity/Seeding/PlatformRoleSeeder.cs
           </ExcludeByFile>
         </Configuration>
       </DataCollector>
