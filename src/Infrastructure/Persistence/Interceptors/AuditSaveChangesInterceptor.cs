@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Application.Interfaces;
+using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Entities.AbstractEntities;
 using Domain.Interfaces;

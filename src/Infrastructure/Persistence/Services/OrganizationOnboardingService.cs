@@ -1,7 +1,8 @@
 using System.Data;
 using System.Security.Cryptography;
 using Application.Exceptions;
-using Application.Interfaces;
+using Application.Interfaces.Context;
+using Application.Interfaces.Services;
 using Application.Models;
 using Domain.Entities;
 using Domain.Enums;
@@ -66,7 +67,7 @@ public sealed class OrganizationOnboardingService : IOrganizationOnboardingServi
         return organization;
     }
 
-    public async Task<OrganizationInvitationTicket> CreateInvitationAsync(
+    public async Task<OrganizationInvitationTicketDTO> CreateInvitationAsync(
         Guid createdByUserId,
         Guid organizationId,
         OrganizationRoleType organizationRoleType,
@@ -112,7 +113,7 @@ public sealed class OrganizationOnboardingService : IOrganizationOnboardingServi
             expiresAtUtc);
         _context.OrganizationInvitations.Add(invitation);
         await _context.SaveChangesAsync(cancellationToken);
-        return new OrganizationInvitationTicket(invitation, plainTextToken);
+        return new OrganizationInvitationTicketDTO(invitation, plainTextToken);
     }
 
     public async Task<OrganizationMember> AcceptInvitationAsync(

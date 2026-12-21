@@ -1,11 +1,11 @@
-using Application.Interfaces;
+using Application.Interfaces.Services;
 using Application.Models;
 using MediatR;
 
 namespace Application.Features.Organizations.Commands.CreateOrganizationInvitation;
 
 public sealed class CreateOrganizationInvitationCommandHandler
-    : IRequestHandler<CreateOrganizationInvitationCommand, OrganizationInvitationTicket>
+    : IRequestHandler<CreateOrganizationInvitationCommand, OrganizationInvitationTicketDTO>
 {
     private readonly IOrganizationOnboardingService _onboardingService;
 
@@ -14,7 +14,7 @@ public sealed class CreateOrganizationInvitationCommandHandler
         _onboardingService = onboardingService;
     }
 
-    public Task<OrganizationInvitationTicket> Handle(
+    public Task<OrganizationInvitationTicketDTO> Handle(
         CreateOrganizationInvitationCommand request,
         CancellationToken cancellationToken) =>
         _onboardingService.CreateInvitationAsync(

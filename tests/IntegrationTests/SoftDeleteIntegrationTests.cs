@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Application.Interfaces;
+using Application.Interfaces.Services;
 using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
@@ -98,7 +98,7 @@ public class SoftDeleteIntegrationTests
     public async SystemTask SystemActor_Is_Recorded_Without_FakeUserId()
     {
         await using var context = CreateContext(
-            new OperationActor(AuditActorTypesEnum.System, null));
+            new OperationActorDTO(AuditActorTypesEnum.System, null));
         var customer = new Customer(
             Guid.NewGuid(), "System", "789", "system@test.com", "222",
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
@@ -237,10 +237,10 @@ public class SoftDeleteIntegrationTests
 
     private static ApplicationDbContext CreateContext(Guid userId)
     {
-        return CreateContext(new OperationActor(AuditActorTypesEnum.User, userId));
+        return CreateContext(new OperationActorDTO(AuditActorTypesEnum.User, userId));
     }
 
-    private static ApplicationDbContext CreateContext(OperationActor actor)
+    private static ApplicationDbContext CreateContext(OperationActorDTO actor)
     {
         var actorService = new TestCurrentActorService(actor);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -262,14 +262,14 @@ public class SoftDeleteIntegrationTests
 
     private sealed class TestCurrentActorService : ICurrentActorService
     {
-        private readonly OperationActor _actor;
+        private readonly OperationActorDTO _actor;
 
-        public TestCurrentActorService(OperationActor actor)
+        public TestCurrentActorService(OperationActorDTO actor)
         {
             _actor = actor;
         }
 
-        public OperationActor GetRequiredActor() => _actor;
+        public OperationActorDTO GetRequiredActor() => _actor;
 
         public IDisposable UseSystemActor() => throw new NotSupportedException();
     }

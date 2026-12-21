@@ -20,6 +20,11 @@ public class Program
         builder.Services.AddOpenApi();
         builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
+        builder.Services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+        });
+
         var app = builder.Build();
 
         if (app.Environment.IsDevelopment())

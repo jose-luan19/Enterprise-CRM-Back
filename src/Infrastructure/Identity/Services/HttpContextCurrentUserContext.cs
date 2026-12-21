@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Application.Interfaces;
+using Application.Interfaces.Context;
 using Microsoft.AspNetCore.Http;
 
 namespace Infrastructure.Identity.Services;

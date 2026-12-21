@@ -1,4 +1,4 @@
-using Application.Interfaces;
+using Application.Interfaces.Services;
 using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
@@ -127,7 +127,7 @@ public class HistoricalQueriesRelationalTests
 
     private sealed class TestCurrentActorService : ICurrentActorService
     {
-        public OperationActor GetRequiredActor() =>
+        public OperationActorDTO GetRequiredActor() =>
             new(AuditActorTypesEnum.System, null);
 
         public IDisposable UseSystemActor() => throw new NotSupportedException();

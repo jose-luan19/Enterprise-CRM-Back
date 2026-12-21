@@ -1,9 +1,9 @@
 using Application.Models.User;
 
-namespace Application.Interfaces;
+namespace Application.Interfaces.Services;
 
 public interface ICurrentActorService
 {
-    OperationActor GetRequiredActor();
+    OperationActorDTO GetRequiredActor();
     IDisposable UseSystemActor();
 }

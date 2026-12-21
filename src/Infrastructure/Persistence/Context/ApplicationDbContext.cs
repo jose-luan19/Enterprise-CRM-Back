@@ -1,4 +1,4 @@
-using Application.Interfaces;
+using Application.Interfaces.Services;
 using Domain.Entities;
 using Infrastructure.Identity.Models;
 using Infrastructure.Persistence.Conventions;

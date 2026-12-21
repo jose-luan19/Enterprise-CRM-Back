@@ -1,4 +1,5 @@
-using Application.Interfaces;
+using Application.Interfaces.Context;
+using Application.Interfaces.Services;
 using Infrastructure.Auditing;
 using Infrastructure.Authorization.Handlers;
 using Infrastructure.Authorization.Policies;
@@ -9,6 +10,7 @@ using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Infrastructure.Persistence.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -59,8 +61,20 @@ public static class DependencyInjection
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = "__Host-EnterpriseCRM.Identity";
 
-            services.AddOpenIddictConfiguration(
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.Path = "/";
+
+            options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            options.SlidingExpiration = true;
+        });
+
+        services.AddOpenIddictConfiguration(
                 configuration,
                 environment);
 
@@ -87,6 +101,7 @@ public static class DependencyInjection
         #region Services
         services.AddScoped<IOrganizationOnboardingService, OrganizationOnboardingService>();
         services.AddScoped<ICurrentActorService, HttpContextCurrentActorService>();
+        services.AddScoped<IAuthenticationService, IdentityAuthenticationService>();
         #endregion
 
         return services;

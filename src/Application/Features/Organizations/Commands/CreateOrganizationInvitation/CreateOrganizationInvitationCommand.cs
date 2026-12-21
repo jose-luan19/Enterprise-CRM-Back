@@ -9,4 +9,4 @@ public sealed record CreateOrganizationInvitationCommand(
     Guid OrganizationId,
     OrganizationRoleType OrganizationRoleType,
     string Email,
-    DateTime ExpiresAtUtc) : IRequest<OrganizationInvitationTicket>;
+    DateTime ExpiresAtUtc) : IRequest<OrganizationInvitationTicketDTO>;

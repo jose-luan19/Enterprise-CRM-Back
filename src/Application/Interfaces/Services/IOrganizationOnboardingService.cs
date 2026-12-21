@@ -2,7 +2,7 @@ using Application.Models;
 using Domain.Entities;
 using Domain.Enums;
 
-namespace Application.Interfaces;
+namespace Application.Interfaces.Services;
 
 public interface IOrganizationOnboardingService
 {
@@ -13,7 +13,7 @@ public interface IOrganizationOnboardingService
         string? slug,
         CancellationToken cancellationToken);
 
-    Task<OrganizationInvitationTicket> CreateInvitationAsync(
+    Task<OrganizationInvitationTicketDTO> CreateInvitationAsync(
         Guid createdByUserId,
         Guid organizationId,
         OrganizationRoleType organizationRoleType,
