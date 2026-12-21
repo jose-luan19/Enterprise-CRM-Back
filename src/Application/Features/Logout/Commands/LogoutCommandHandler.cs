@@ -1,8 +1,7 @@
-using Application.Features.Logout.Commands;
 using Application.Interfaces.Services;
 using MediatR;
 
-namespace Application.Features.Logout;
+namespace Application.Features.Logout.Commands;
 
 public sealed class LogoutCommandHandler(IAuthenticationService authenticationService) : IRequestHandler<LogoutCommand>
 {

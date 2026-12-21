@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+
+          <Include>
+            [Application]*,
+            [Domain]*,
+            [Enterprise-CRM-Back.API]*,
+            [Infrastructure]*
+          </Include>
+
+          <IncludeTestAssembly>false</IncludeTestAssembly>
+          <SkipAutoProps>true</SkipAutoProps>
+
+          <ExcludeByAttribute>
+            GeneratedCodeAttribute,
+            CompilerGeneratedAttribute
+          </ExcludeByAttribute>
+
+          <ExcludeByFile>
+            **/Migrations/**/*.cs,
+            **/*ModelSnapshot.cs,
+            **/Entities/**/*.cs,
+            **/Enums/**/*.cs,
+            **/Constants/**/*.cs,
+            **/Interfaces/**/*.cs,
+            **/Models/**/*.cs,
+            **/*Command.cs,
+            **/Requirements/**/*.cs,
+            **/Configurations/**/*.cs,
+            **/IoC/**/*.cs,
+            **/Program.cs,
+            **/BaseApiController.cs,
+            **/BusinessConflictException.cs,
+            **/PlatformRoleNames.cs,
+            **/RequestAuditContext.cs
+          </ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

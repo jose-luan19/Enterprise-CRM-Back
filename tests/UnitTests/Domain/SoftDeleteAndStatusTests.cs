@@ -1,7 +1,7 @@
 using Domain.Entities;
 using Domain.Enums;
 
-namespace UnitTests;
+namespace UnitTests.Domain;
 
 public class SoftDeleteAndStatusTests
 {

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FineCodeCoverage>
+  <ExcludeByFile>
+    **/Migrations/**/*.cs
+    **/*ModelSnapshot.cs
+    **/Entities/**/*.cs
+    **/Enums/**/*.cs
+    **/Constants/**/*.cs
+    **/Interfaces/**/*.cs
+    **/Models/**/*.cs
+    **/*Command.cs
+    **/Configurations/**/*.cs
+    **/IoC/**/*.cs
+    **/Program.cs
+    **/BaseApiController.cs
+    **/BusinessConflictException.cs
+    **/PlatformRoleNames.cs
+    **/RequestAuditContext.cs
+	**/Requirements/**/*.cs
+  </ExcludeByFile>
+  <ExcludeByAttribute>
+    GeneratedCodeAttribute
+  </ExcludeByAttribute>
+  <IncludeTestAssembly>
+    False
+  </IncludeTestAssembly>
+</FineCodeCoverage>
