@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Application.Interfaces.Context;
 using Microsoft.AspNetCore.Http;
 
-namespace Infrastructure.Identity.Services;
+namespace Infrastructure.Identity.Services.HttpContext;
 
 public sealed class HttpContextCurrentUserContext : ICurrentUserContext
 {

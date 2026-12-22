@@ -2,7 +2,7 @@ using Application.Interfaces.Services;
 using Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 
-namespace Infrastructure.Identity.Services;
+namespace Infrastructure.Identity.Services.Authentication;
 
 public class IdentityAuthenticationService(
     SignInManager<ApplicationUser> signInManager,

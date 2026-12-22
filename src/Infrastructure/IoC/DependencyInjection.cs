@@ -2,12 +2,15 @@ using System.Security.Claims;
 using Application.Interfaces.Context;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Interfaces.Store;
 using Infrastructure.Auditing;
 using Infrastructure.Authorization.Handlers;
 using Infrastructure.Authorization.Policies;
 using Infrastructure.Identity.Configuration;
 using Infrastructure.Identity.Models;
-using Infrastructure.Identity.Services;
+using Infrastructure.Identity.Services.Authentication;
+using Infrastructure.Identity.Services.HttpContext;
+using Infrastructure.Identity.Stores;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Infrastructure.Persistence.Repositories;
@@ -235,6 +238,11 @@ public static class DependencyInjection
         services.AddScoped<IExternalAuthenticationService, ExternalAuthenticationService>();
         services.AddScoped<IUserRegistrationService, IdentityRegistrationService>();
         services.AddScoped<IRegistrationCompletionService, RegistrationCompletionService>();
+        services.AddScoped<IExternalRegistrationStore, ExternalRegistrationStore>();
+        #endregion
+
+        #region Cache
+        services.AddDistributedMemoryCache();
         #endregion
 
         return services;

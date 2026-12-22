@@ -3,7 +3,7 @@ using Application.Models.Authentication;
 using Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 
-namespace Infrastructure.Identity.Services;
+namespace Infrastructure.Identity.Services.Authentication;
 
 public sealed class IdentityRegistrationService(
     UserManager<ApplicationUser> userManager) : IUserRegistrationService

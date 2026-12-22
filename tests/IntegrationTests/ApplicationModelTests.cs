@@ -65,7 +65,6 @@ public sealed class ApplicationModelTests
         using var context = CreateContext();
         var organizationType = context.Model.FindEntityType(typeof(Organization))!;
         var userType = context.Model.FindEntityType(typeof(ApplicationUser))!;
-        var refreshTokenType = context.Model.FindEntityType(typeof(RefreshToken))!;
 
         Assert.False(organizationType.FindProperty(nameof(Organization.Name))!.IsNullable);
         Assert.False(organizationType.FindProperty(nameof(Organization.Document))!.IsNullable);
@@ -79,8 +78,6 @@ public sealed class ApplicationModelTests
             index.Properties.Select(property => property.Name).SequenceEqual([nameof(Organization.Slug)]));
         Assert.Equal(100, userType.FindProperty(nameof(ApplicationUser.FirstName))!.GetMaxLength());
         Assert.Equal(100, userType.FindProperty(nameof(ApplicationUser.LastName))!.GetMaxLength());
-        Assert.Contains(refreshTokenType.GetIndexes(), index => index.IsUnique &&
-            index.Properties.Select(property => property.Name).SequenceEqual([nameof(RefreshToken.TokenHash)]));
         Assert.Empty(context.Model.FindEntityType(typeof(OrganizationRole))!.GetDeclaredQueryFilters());
     }
 
@@ -158,7 +155,6 @@ public sealed class ApplicationModelTests
         using var context = CreateContext();
         var activityType = context.Model.FindEntityType(typeof(Activity))!;
         var opportunityType = context.Model.FindEntityType(typeof(Opportunity))!;
-        var refreshTokenType = context.Model.FindEntityType(typeof(RefreshToken))!;
         var auditLogType = context.Model.FindEntityType(typeof(AuditLog))!;
 
         Assert.False(activityType.FindProperty(nameof(Activity.UserId))!.IsNullable);
@@ -167,7 +163,6 @@ public sealed class ApplicationModelTests
         Assert.Equal(18, opportunityType.FindProperty(nameof(Opportunity.Amount))!.GetPrecision());
         Assert.Equal(2, opportunityType.FindProperty(nameof(Opportunity.Amount))!.GetScale());
         Assert.NotNull(activityType.FindProperty(nameof(Activity.OccurredAt))!.GetValueConverter());
-        Assert.Equal(DeleteBehavior.Cascade, Assert.Single(refreshTokenType.GetForeignKeys()).DeleteBehavior);
         Assert.All(auditLogType.GetForeignKeys(), foreignKey => Assert.Equal(DeleteBehavior.Restrict, foreignKey.DeleteBehavior));
         Assert.NotEmpty(context.Model.FindEntityType(typeof(Customer))!.GetDeclaredQueryFilters());
     }

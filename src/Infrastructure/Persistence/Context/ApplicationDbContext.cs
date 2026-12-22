@@ -22,7 +22,6 @@ namespace Infrastructure.Persistence.Context
         public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
         public DbSet<OrganizationRole> OrganizationRoles => Set<OrganizationRole>();
         public DbSet<OrganizationInvitation> OrganizationInvitations => Set<OrganizationInvitation>();
-        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
         public DbSet<TaskEntity> Tasks => Set<TaskEntity>();
         public DbSet<Activity> Activities => Set<Activity>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();

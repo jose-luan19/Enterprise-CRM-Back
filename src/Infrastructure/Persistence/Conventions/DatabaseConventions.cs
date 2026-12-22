@@ -105,7 +105,6 @@ public static class DatabaseConventions
                 entry.State = EntityState.Modified;
             }
             else if (
-                entry.Entity is RefreshToken ||
                 entry.Entity is OpenIddictEntityFrameworkCoreToken<Guid> ||
                 entry.Entity is OpenIddictEntityFrameworkCoreAuthorization<Guid> ||
                 entry.Entity is OpenIddictEntityFrameworkCoreApplication<Guid> ||

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 
-namespace Infrastructure.Identity.Services;
+namespace Infrastructure.Identity.Services.Authentication;
 
 public sealed class ExternalAuthenticationService(
     SignInManager<ApplicationUser> signInManager,

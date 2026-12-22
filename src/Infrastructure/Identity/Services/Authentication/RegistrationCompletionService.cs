@@ -7,7 +7,7 @@ using Domain.Enums;
 using TaskThread = System.Threading.Tasks.Task;
 
 
-namespace Infrastructure.Identity.Services;
+namespace Infrastructure.Identity.Services.Authentication;
 
 public sealed class RegistrationCompletionService(
     IBaseRepository<Organization> organizationRepository,

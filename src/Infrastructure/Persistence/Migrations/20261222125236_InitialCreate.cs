@@ -263,32 +263,6 @@ namespace Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "RefreshTokens",
-                schema: "identity",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TokenHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
-                    ExpiresAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    RevokedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ReplacedByTokenHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_RefreshTokens", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_RefreshTokens_AspNetUsers_UserId",
-                        column: x => x.UserId,
-                        principalSchema: "identity",
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "OpenIddictAuthorizations",
                 schema: "identity",
                 columns: table => new
@@ -989,19 +963,6 @@ namespace Infrastructure.Persistence.Migrations
                 columns: new[] { "OrganizationId", "DisplayOrder" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_RefreshTokens_UserId",
-                schema: "identity",
-                table: "RefreshTokens",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
-                name: "UX_RefreshTokens_TokenHash",
-                schema: "identity",
-                table: "RefreshTokens",
-                column: "TokenHash",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Tasks_AssignedToUserId",
                 schema: "crm",
                 table: "Tasks",
@@ -1078,10 +1039,6 @@ namespace Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "OrganizationMembers",
                 schema: "crm");
-
-            migrationBuilder.DropTable(
-                name: "RefreshTokens",
-                schema: "identity");
 
             migrationBuilder.DropTable(
                 name: "Tasks",

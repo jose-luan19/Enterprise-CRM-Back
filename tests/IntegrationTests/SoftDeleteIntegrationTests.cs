@@ -6,6 +6,7 @@ using Domain.Enums;
 using Infrastructure.Auditing;
 using Infrastructure.Identity.Models;
 using Infrastructure.Identity.Services;
+using Infrastructure.Identity.Services.HttpContext;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Microsoft.AspNetCore.Http;
@@ -217,22 +218,6 @@ public class SoftDeleteIntegrationTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken));
-    }
-
-    [Fact]
-    public async SystemTask RefreshToken_Can_Be_PhysicallyDeleted()
-    {
-        await using var context = CreateContext(Guid.NewGuid());
-        var refreshToken = new RefreshToken(
-            Guid.NewGuid(), Guid.NewGuid().ToString("N"), DateTime.UtcNow.AddDays(1));
-
-        context.RefreshTokens.Add(refreshToken);
-        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
-
-        context.RefreshTokens.Remove(refreshToken);
-        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.Empty(await context.RefreshTokens.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     private static ApplicationDbContext CreateContext(Guid userId)

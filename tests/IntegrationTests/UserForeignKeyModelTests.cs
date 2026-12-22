@@ -33,7 +33,6 @@ public class UserForeignKeyModelTests
             [$"{typeof(CrmTask).Name}.AssignedToUserId"] = (false, DeleteBehavior.Restrict),
             [$"{typeof(CrmTask).Name}.DeletedByUserId"] = (false, DeleteBehavior.Restrict),
             [$"{nameof(Activity)}.UserId"] = (true, DeleteBehavior.Restrict),
-            [$"{nameof(RefreshToken)}.UserId"] = (true, DeleteBehavior.Cascade),
             [$"{nameof(OrganizationInvitation)}.CreatedByUserId"] = (true, DeleteBehavior.Restrict)
         };
 
@@ -71,7 +70,6 @@ public class UserForeignKeyModelTests
             [typeof(IdentityUserLogin<Guid>)] = "AspNetUserLogins",
             [typeof(IdentityRoleClaim<Guid>)] = "AspNetRoleClaims",
             [typeof(IdentityUserToken<Guid>)] = "AspNetUserTokens",
-            [typeof(RefreshToken)] = "RefreshTokens"
         };
 
         foreach (var (entityType, expectedTable) in expectedTables)

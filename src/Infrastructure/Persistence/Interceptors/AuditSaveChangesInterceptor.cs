@@ -50,7 +50,7 @@ public sealed class AuditSaveChangesInterceptor : SaveChangesInterceptor
 
         context.ChangeTracker.DetectChanges();
         var auditCandidates = context.ChangeTracker.Entries()
-            .Where(entry => entry.Entity is BaseEntity and not AuditLog and not RefreshToken)
+            .Where(entry => entry.Entity is BaseEntity and not AuditLog)
             .Select(CreateCandidate)
             .Where(candidate => candidate is not null)
             .Select(candidate => candidate!)
