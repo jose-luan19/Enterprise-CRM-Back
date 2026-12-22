@@ -49,6 +49,17 @@ public sealed class HttpContextCurrentActorService : ICurrentActorService
         return new ActorScope(_explicitActor, previousActor);
     }
 
+    public IDisposable UseUserActor(Guid userId)
+    {
+        var previousActor = _explicitActor.Value;
+
+        _explicitActor.Value = new OperationActorDTO(
+            AuditActorTypesEnum.User,
+            userId);
+
+        return new ActorScope(_explicitActor, previousActor);
+    }
+
     private sealed class ActorScope : IDisposable
     {
         private readonly AsyncLocal<OperationActorDTO?> _actor;
@@ -71,5 +82,6 @@ public sealed class HttpContextCurrentActorService : ICurrentActorService
             _actor.Value = _previousActor;
             _disposed = true;
         }
+
     }
 }

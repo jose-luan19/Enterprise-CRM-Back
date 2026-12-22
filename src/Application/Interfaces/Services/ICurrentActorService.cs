@@ -6,4 +6,5 @@ public interface ICurrentActorService
 {
     OperationActorDTO GetRequiredActor();
     IDisposable UseSystemActor();
+    IDisposable UseUserActor(Guid userId);
 }

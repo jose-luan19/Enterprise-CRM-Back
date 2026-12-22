@@ -2,7 +2,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Interfaces.Store;
 using Application.Models.Authentication;
 using Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Authentication;
@@ -15,27 +17,31 @@ public sealed class ExternalAuthenticationService(
     SignInManager<ApplicationUser> signInManager,
     UserManager<ApplicationUser> userManager,
     IHttpClientFactory httpClientFactory,
-    IHttpContextAccessor httpContextAccessor) : IExternalAuthenticationService
+    IHttpContextAccessor httpContextAccessor,
+    IExternalRegistrationStore registrationStore,
+    IRegistrationCompletionService registrationCompletionService,
+    IUnitOfWork unitOfWork,
+    ICurrentActorService currentActorService) : IExternalAuthenticationService
 {
     private const string GoogleProvider = "Google";
     private const string GitHubProvider = "GitHub";
+    private const string RegistrationIdKey = "registrationId";
 
-    public async Task<ExternalLoginResultDTO> CompleteLoginAsync(string? remoteError)
+    public async Task<ExternalLoginResultDTO> CompleteLoginAsync(
+        string? remoteError,
+        CancellationToken cancellationToken = default)
     {
         if (!string.IsNullOrWhiteSpace(remoteError))
         {
             await ClearExternalCookieAsync();
-
             return Failure("external_provider_error");
         }
 
-        var externalInfo =
-            await signInManager.GetExternalLoginInfoAsync();
+        var externalInfo = await signInManager.GetExternalLoginInfoAsync();
 
         if (externalInfo is null)
         {
             await ClearExternalCookieAsync();
-
             return Failure("external_login_information_unavailable");
         }
 
@@ -44,9 +50,16 @@ public sealed class ExternalAuthenticationService(
         if (!IsSupportedProvider(externalInfo.LoginProvider))
         {
             await ClearExternalCookieAsync();
-
             return Failure("unsupported_provider");
         }
+
+        var authenticationProperties = externalInfo.AuthenticationProperties;
+
+        string? registrationId = null;
+
+        authenticationProperties?.Items.TryGetValue(
+            RegistrationIdKey,
+            out registrationId);
 
         // 1. Tenta autenticar uma conta já vinculada.
         var signInResult = await signInManager.ExternalLoginSignInAsync(
@@ -58,28 +71,24 @@ public sealed class ExternalAuthenticationService(
         if (signInResult.Succeeded)
         {
             await ClearExternalCookieAsync();
-
             return Success(returnUrl);
         }
 
         if (signInResult.IsLockedOut)
         {
             await ClearExternalCookieAsync();
-
             return Failure("account_locked");
         }
 
         if (signInResult.RequiresTwoFactor)
         {
             await ClearExternalCookieAsync();
-
             return Failure("two_factor_required");
         }
 
         if (signInResult.IsNotAllowed)
         {
             await ClearExternalCookieAsync();
-
             return Failure("account_not_allowed");
         }
 
@@ -89,7 +98,6 @@ public sealed class ExternalAuthenticationService(
         if (string.IsNullOrWhiteSpace(email))
         {
             await ClearExternalCookieAsync();
-
             return Failure("verified_email_required");
         }
 
@@ -99,17 +107,22 @@ public sealed class ExternalAuthenticationService(
         if (existingUser is not null)
         {
             await ClearExternalCookieAsync();
-
             return Failure("account_already_exists");
         }
 
-        // 4. Recupera nome e sobrenome.
+        // 4. Cadastro de novos usuários exige um fluxo de registro.
+        if (string.IsNullOrWhiteSpace(registrationId))
+        {
+            await ClearExternalCookieAsync();
+            return Failure("registration_required");
+        }
+
+        // 5. Recupera nome e sobrenome.
         var (firstName, lastName) = GetName(externalInfo);
 
         if (string.IsNullOrWhiteSpace(firstName) ||
             string.IsNullOrWhiteSpace(lastName))
         {
-            // Preserva o cookie externo para a etapa de complementação.
             return new ExternalLoginResultDTO(
                 Succeeded: false,
                 RequiresProfileCompletion: true,
@@ -117,49 +130,89 @@ public sealed class ExternalAuthenticationService(
                 Error: null);
         }
 
-        // 5. Cria o usuário.
-        var user = new ApplicationUser
-        {
-            UserName = $"{externalInfo.LoginProvider.ToLowerInvariant()}_{Guid.NewGuid():N}",
-            Email = email,
-            EmailConfirmed = true,
-            FirstName = firstName,
-            LastName = lastName
-        };
+        // 6. Consome os dados temporários da organização.
+        var registrationData = await registrationStore.ConsumeAsync(
+            registrationId,
+            cancellationToken);
 
-        var createResult = await userManager.CreateAsync(user);
-
-        if (!createResult.Succeeded)
+        if (registrationData is null)
         {
             await ClearExternalCookieAsync();
-
-            return Failure("user_creation_failed");
+            return Failure("registration_expired");
         }
 
-        // 6. Vincula o provedor ao usuário.
-        var addLoginResult = await userManager.AddLoginAsync(
-            user,
-            externalInfo);
+        // 7. Cria usuário, vínculo externo e organização na mesma transação.
+        await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-        if (!addLoginResult.Succeeded)
+        try
         {
-            // Evita deixar uma conta criada sem o login externo.
-            await userManager.DeleteAsync(user);
+            var user = new ApplicationUser
+            {
+                UserName = $"{externalInfo.LoginProvider.ToLowerInvariant()}_{Guid.NewGuid():N}",
+                Email = email,
+                EmailConfirmed = true,
+                FirstName = firstName,
+                LastName = lastName
+            };
+
+            var createResult = await userManager.CreateAsync(user);
+
+            if (!createResult.Succeeded)
+            {
+                await unitOfWork.RollbackTransactionAsync(
+                    CancellationToken.None);
+
+                await ClearExternalCookieAsync();
+
+                return Failure("user_creation_failed");
+            }
+
+            // 8. Vincula o provedor ao usuário.
+            var addLoginResult = await userManager.AddLoginAsync(
+                user,
+                externalInfo);
+
+            if (!addLoginResult.Succeeded)
+            {
+                await unitOfWork.RollbackTransactionAsync(
+                    CancellationToken.None);
+
+                await ClearExternalCookieAsync();
+
+                return Failure("external_account_link_failed");
+            }
+
+            // 9. Define o ator para os registros de auditoria.
+            using (currentActorService.UseUserActor(user.Id))
+            {
+                await registrationCompletionService.CompleteAsync(
+                    user.Id,
+                    registrationData.OrganizationName,
+                    registrationData.Document,
+                    cancellationToken);
+
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+
+            await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+            // 10. Autentica o usuário após confirmar a persistência.
+            await signInManager.SignInAsync(
+                user,
+                isPersistent: false,
+                authenticationMethod: externalInfo.LoginProvider);
 
             await ClearExternalCookieAsync();
 
-            return Failure("external_account_link_failed");
+            return Success(returnUrl);
         }
+        catch
+        {
+            await unitOfWork.RollbackTransactionAsync(
+                CancellationToken.None);
 
-        // 7. Estabelece o cookie Identity.
-        await signInManager.SignInAsync(
-            user,
-            isPersistent: false,
-            authenticationMethod: externalInfo.LoginProvider);
-
-        await ClearExternalCookieAsync();
-
-        return Success(returnUrl);
+            throw;
+        }
     }
 
     private async Task<string?> GetVerifiedEmailAsync(

@@ -9,6 +9,6 @@ public sealed class ExternalLoginCommandHandler(IExternalAuthenticationService e
     public async Task<ExternalLoginResultDTO> Handle(ExternalLoginCommand request, CancellationToken cancellationToken)
     {
         return await externalAuthenticationService.CompleteLoginAsync(
-           request.RemoteError);
+           request.RemoteError, cancellationToken);
     }
 }

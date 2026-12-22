@@ -5,5 +5,5 @@ namespace Application.Interfaces.Services;
 public interface IExternalAuthenticationService
 {
     Task<ExternalLoginResultDTO> CompleteLoginAsync(
-        string? remoteError);
+        string? remoteError, CancellationToken cancellationToken = default);
 }
