@@ -1,5 +1,6 @@
-using Application.Features.Login.Commands;
-using Application.Features.Logout.Commands;
+using Application.Features.Authentication.Login.Commands;
+using Application.Features.Authentication.Logout.Commands;
+using Application.Features.Authentication.Register.Commands;
 using Enterprise_CRM_Back.Controllers.Base;
 using MediatR;
 using Microsoft.AspNetCore.Antiforgery;
@@ -25,8 +26,7 @@ public class AuthenticationController(ISender sender, IAntiforgery antiforgery) 
     [AllowAnonymous]
     [HttpPost("login")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(
-        [FromBody] LoginCommand request)
+    public async Task<IActionResult> Login([FromBody] LoginCommand request)
     {
         var succeeded = await Send(request);
         if (!succeeded)
@@ -36,6 +36,17 @@ public class AuthenticationController(ISender sender, IAntiforgery antiforgery) 
                 Message = "Invalid email or password."
             });
         }
+
+        return NoContent();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("register")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(
+    [FromBody] RegisterCommand request)
+    {
+        await Send(request);
 
         return NoContent();
     }

@@ -12,7 +12,7 @@ public class OrganizationMember : BaseEntity
     public OrganizationMember(
         Guid organizationId,
         Guid userId,
-        OrganizationRoleType organizationRoleId,
+        OrganizationRoleTypeEnum organizationRoleId,
         DateTime joinedAtUtc)
     {
         if (!Enum.IsDefined(organizationRoleId))
@@ -30,7 +30,7 @@ public class OrganizationMember : BaseEntity
     public Guid OrganizationId { get; private set; }
     public virtual Organization Organization { get; private set; } = null!;
     public Guid UserId { get; private set; }
-    public OrganizationRoleType OrganizationRoleId { get; private set; }
+    public OrganizationRoleTypeEnum OrganizationRoleId { get; private set; }
     public virtual OrganizationRole OrganizationRole { get; private set; } = null!;
     public MembershipStatusEnum Status { get; private set; }
     public DateTime? JoinedAt { get; private set; }
@@ -41,7 +41,7 @@ public class OrganizationMember : BaseEntity
         Status = MembershipStatusEnum.Active;
     }
 
-    public void ChangeRole(OrganizationRoleType organizationRoleId)
+    public void ChangeRole(OrganizationRoleTypeEnum organizationRoleId)
     {
         if (!Enum.IsDefined(organizationRoleId))
         {

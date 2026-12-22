@@ -32,7 +32,7 @@ public sealed class OrganizationRoleGrantAuthorizationHandler
             !Guid.TryParse(context.User.FindFirstValue("sub") ?? context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ||
             !Guid.TryParse(Convert.ToString(
                 httpContext.Request.RouteValues[OrganizationRolePolicies.OrganizationIdRouteValue]), out var organizationId) ||
-            !Enum.TryParse<OrganizationRoleType>(Convert.ToString(
+            !Enum.TryParse<OrganizationRoleTypeEnum>(Convert.ToString(
                 httpContext.Request.RouteValues[OrganizationRolePolicies.OrganizationRoleIdRouteValue]),
                 out var organizationRoleId))
         {

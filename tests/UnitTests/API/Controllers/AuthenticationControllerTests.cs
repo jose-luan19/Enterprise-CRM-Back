@@ -1,5 +1,5 @@
-using Application.Features.Login.Commands;
-using Application.Features.Logout.Commands;
+using Application.Features.Authentication.Login.Commands;
+using Application.Features.Authentication.Logout.Commands;
 using Enterprise_CRM_Back.Controllers;
 using MediatR;
 using Microsoft.AspNetCore.Antiforgery;

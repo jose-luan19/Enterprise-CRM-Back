@@ -3,6 +3,7 @@ using Enterprise_CRM_Back.ExceptionHandling;
 using Infrastructure.Auditing;
 using Infrastructure.Identity.Seeding;
 using Infrastructure.IoC;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace Enterprise_CRM_Back;
 
@@ -14,6 +15,7 @@ public class Program
 
         builder.Services.AddControllers();
         builder.Services.AddExceptionHandler<BusinessConflictExceptionHandler>();
+        builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
         builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
         builder.Services.AddProblemDetails();
         builder.Services.AddApplication();
@@ -35,6 +37,10 @@ public class Program
                     .AllowCredentials();
             });
         });
+        builder.Services.AddDataProtection()
+            .SetApplicationName("EnterpriseCRM")
+            .PersistKeysToFileSystem(
+                new DirectoryInfo("/app/data-protection-keys"));
 
         var app = builder.Build();
 

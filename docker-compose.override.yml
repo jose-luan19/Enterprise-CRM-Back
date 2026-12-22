@@ -1,5 +1,6 @@
 services:
   enterprise-crm-back.api:
+    user: "0:0"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8081"
@@ -8,11 +9,16 @@ services:
       OpenIddict__Issuer: "https://localhost:8080/"
       ASPNETCORE_Kestrel__Certificates__Default__Path: "/https/enterprise-crm.pfx"
       ASPNETCORE_Kestrel__Certificates__Default__Password: "${HTTPS_CERT_PASSWORD}"
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
+      Authentication__GitHub__ClientId: ${GITHUB_CLIENT_ID}
+      Authentication__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET}
     ports:
       - "8081:8081"
       - "8080:8080"
     volumes:
       - ${APPDATA}/ASP.NET/Https:/https:ro
+      - enterprise_crm_dataprotection_keys:/app/data-protection-keys
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -43,3 +49,6 @@ services:
 volumes:
   enterprise_crm_sqlserver_data:
     name: enterprise_crm_sqlserver_data
+
+  enterprise_crm_dataprotection_keys:
+    name: enterprise_crm_dataprotection_keys

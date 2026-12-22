@@ -14,7 +14,7 @@ public class OrganizationInvitation : BaseEntity
     public OrganizationInvitation(
         Guid organizationId,
         Guid createdByUserId,
-        OrganizationRoleType organizationRoleId,
+        OrganizationRoleTypeEnum organizationRoleId,
         string email,
         string token,
         DateTime expiresAtUtc)
@@ -42,7 +42,7 @@ public class OrganizationInvitation : BaseEntity
     public Guid OrganizationId { get; private set; }
     public virtual Organization Organization { get; private set; } = null!;
     public Guid CreatedByUserId { get; private set; }
-    public OrganizationRoleType OrganizationRoleId { get; private set; }
+    public OrganizationRoleTypeEnum OrganizationRoleId { get; private set; }
     public virtual OrganizationRole OrganizationRole { get; private set; } = null!;
     public string Email { get; private set; } = null!;
     public string NormalizedEmail { get; private set; } = null!;

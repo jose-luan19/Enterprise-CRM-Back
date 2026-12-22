@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Application.Interfaces.Context;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Infrastructure.Auditing;
 using Infrastructure.Authorization.Handlers;
@@ -8,7 +10,8 @@ using Infrastructure.Identity.Models;
 using Infrastructure.Identity.Services;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
-using Infrastructure.Persistence.Services;
+using Infrastructure.Persistence.Repositories;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +20,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenIddict.Validation.AspNetCore;
+using IAuthenticationService = Application.Interfaces.Services.IAuthenticationService;
 namespace Infrastructure.IoC;
 
 public static class DependencyInjection
@@ -125,6 +129,82 @@ public static class DependencyInjection
 
                     return IdentityConstants.ApplicationScheme;
                 };
+            }).AddGoogle("Google", options =>
+            {
+                options.ClientId =
+                    configuration["Authentication:Google:ClientId"]!;
+
+                options.ClientSecret =
+                    configuration["Authentication:Google:ClientSecret"]!;
+
+                options.SignInScheme = IdentityConstants.ExternalScheme;
+                options.CallbackPath = "/signin-google";
+                options.ClaimActions.MapJsonKey(
+                    "email_verified",
+                    "email_verified");
+            })
+            .AddOAuth("GitHub", options =>
+            {
+                options.Events.OnCreatingTicket = async context =>
+                {
+                    using var request = new HttpRequestMessage(
+                        HttpMethod.Get,
+                        context.Options.UserInformationEndpoint);
+                    request.Headers.Authorization =
+                        new System.Net.Http.Headers.AuthenticationHeaderValue(
+                            "Bearer",
+                            context.AccessToken);
+
+                    request.Headers.Accept.ParseAdd("application/vnd.github+json");
+                    request.Headers.UserAgent.ParseAdd("EnterpriseCRM");
+
+                    using var response = await context.Backchannel.SendAsync(
+                        request,
+                        context.HttpContext.RequestAborted);
+
+                    response.EnsureSuccessStatusCode();
+
+                    using var user = System.Text.Json.JsonDocument.Parse(
+                        await response.Content.ReadAsStringAsync(
+                            context.HttpContext.RequestAborted));
+
+                    context.RunClaimActions(user.RootElement);
+                };
+
+                options.ClientId =
+                    configuration["Authentication:GitHub:ClientId"]!;
+
+                options.ClientSecret =
+                    configuration["Authentication:GitHub:ClientSecret"]!;
+
+                options.SignInScheme = IdentityConstants.ExternalScheme;
+                options.CallbackPath = "/signin-github";
+
+                options.AuthorizationEndpoint =
+                    "https://github.com/login/oauth/authorize";
+
+                options.TokenEndpoint =
+                    "https://github.com/login/oauth/access_token";
+
+                options.UserInformationEndpoint =
+                    "https://api.github.com/user";
+
+                options.Scope.Add("read:user");
+                options.Scope.Add("user:email");
+
+                options.ClaimActions.MapJsonKey(
+                    ClaimTypes.NameIdentifier,
+                    "id");
+
+                options.ClaimActions.MapJsonKey(
+                    ClaimTypes.Name,
+                    "name");
+
+                options.ClaimActions.MapJsonKey(
+                    ClaimTypes.Email,
+                    "email");
+
+                options.SaveTokens = true;
             });
 
         #endregion
@@ -133,15 +213,28 @@ public static class DependencyInjection
         services.AddAuthorization(OrganizationRolePolicies.Configure);
         #endregion
 
+        #region Repositories
+        services.AddScoped<IUnitOfWork>(
+            provider => provider.GetRequiredService<ApplicationDbContext>());
+        services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
+        #endregion
+
         #region Handlers
         services.AddScoped<IAuthorizationHandler, OrganizationRoleAuthorizationHandler>();
         services.AddScoped<IAuthorizationHandler, OrganizationRoleGrantAuthorizationHandler>();
         #endregion
 
         #region Services
-        services.AddScoped<IOrganizationOnboardingService, OrganizationOnboardingService>();
+        services.AddHttpClient("GitHub", client =>
+        {
+            client.BaseAddress = new Uri("https://api.github.com/");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EnterpriseCRM");
+        });
         services.AddScoped<ICurrentActorService, HttpContextCurrentActorService>();
         services.AddScoped<IAuthenticationService, IdentityAuthenticationService>();
+        services.AddScoped<IExternalAuthenticationService, ExternalAuthenticationService>();
+        services.AddScoped<IUserRegistrationService, IdentityRegistrationService>();
+        services.AddScoped<IRegistrationCompletionService, RegistrationCompletionService>();
         #endregion
 
         return services;

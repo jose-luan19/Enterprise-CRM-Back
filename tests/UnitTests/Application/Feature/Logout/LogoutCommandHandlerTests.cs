@@ -1,5 +1,4 @@
-using Application.Features.Login.Commands;
-using Application.Features.Logout.Commands;
+using Application.Features.Authentication.Logout.Commands;
 using Application.Interfaces.Services;
 using Moq;
 

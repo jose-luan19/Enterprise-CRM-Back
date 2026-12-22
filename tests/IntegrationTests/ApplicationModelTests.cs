@@ -30,18 +30,18 @@ public sealed class ApplicationModelTests
         var designTimeModel = context.GetService<IDesignTimeModel>().Model;
         var roleType = designTimeModel.FindEntityType(typeof(OrganizationRole))!;
         var seedData = roleType.GetSeedData()
-            .OrderBy(row => (OrganizationRoleType)row[nameof(OrganizationRole.Id)]!)
+            .OrderBy(row => (OrganizationRoleTypeEnum)row[nameof(OrganizationRole.Id)]!)
             .ToArray();
 
         Assert.Equal("OrganizationRoles", roleType.GetTableName());
         Assert.Equal("crm", roleType.GetSchema());
-        Assert.Equal(typeof(OrganizationRoleType), roleType.FindProperty(nameof(OrganizationRole.Id))!.ClrType);
+        Assert.Equal(typeof(OrganizationRoleTypeEnum), roleType.FindProperty(nameof(OrganizationRole.Id))!.ClrType);
         Assert.Equal("INTEGER", roleType.FindProperty(nameof(OrganizationRole.Id))!.GetRelationalTypeMapping().StoreType);
         Assert.Equal(5, seedData.Length);
         Assert.Equal(
-            [OrganizationRoleType.Owner, OrganizationRoleType.Admin, OrganizationRoleType.Manager,
-                OrganizationRoleType.Sales, OrganizationRoleType.Viewer],
-            seedData.Select(row => (OrganizationRoleType)row[nameof(OrganizationRole.Id)]!));
+            [OrganizationRoleTypeEnum.Owner, OrganizationRoleTypeEnum.Admin, OrganizationRoleTypeEnum.Manager,
+                OrganizationRoleTypeEnum.Sales, OrganizationRoleTypeEnum.Viewer],
+            seedData.Select(row => (OrganizationRoleTypeEnum)row[nameof(OrganizationRole.Id)]!));
         Assert.Equal(
             [OrganizationRoleCodes.Owner, OrganizationRoleCodes.Admin, OrganizationRoleCodes.Manager,
                 OrganizationRoleCodes.Sales, OrganizationRoleCodes.Viewer],
@@ -90,9 +90,9 @@ public sealed class ApplicationModelTests
         using var context = CreateContext();
         var memberType = context.Model.FindEntityType(typeof(OrganizationMember))!;
 
-        Assert.Equal(typeof(OrganizationRoleType),
+        Assert.Equal(typeof(OrganizationRoleTypeEnum),
             context.Model.FindEntityType(typeof(OrganizationRole))!.FindPrimaryKey()!.Properties.Single().ClrType);
-        Assert.Equal(typeof(OrganizationRoleType),
+        Assert.Equal(typeof(OrganizationRoleTypeEnum),
             memberType.FindProperty(nameof(OrganizationMember.OrganizationRoleId))!.ClrType);
         Assert.Equal("INTEGER", memberType.FindProperty(nameof(OrganizationMember.OrganizationRoleId))!
             .GetRelationalTypeMapping().StoreType);
@@ -136,7 +136,7 @@ public sealed class ApplicationModelTests
         using var context = CreateContext();
         var invitationType = context.Model.FindEntityType(typeof(OrganizationInvitation))!;
 
-        Assert.Equal(typeof(OrganizationRoleType),
+        Assert.Equal(typeof(OrganizationRoleTypeEnum),
             invitationType.FindProperty(nameof(OrganizationInvitation.OrganizationRoleId))!.ClrType);
         Assert.Equal("INTEGER", invitationType.FindProperty(nameof(OrganizationInvitation.OrganizationRoleId))!
             .GetRelationalTypeMapping().StoreType);
@@ -226,14 +226,14 @@ public sealed class ApplicationModelTests
             LastName = "User"
         };
         var member = new OrganizationMember(
-            organization.Id, user.Id, OrganizationRoleType.Viewer, DateTime.UtcNow);
+            organization.Id, user.Id, OrganizationRoleTypeEnum.Viewer, DateTime.UtcNow);
         context.AddRange(organization, user, member);
         await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var httpContext = new DefaultHttpContext();
         httpContext.Request.RouteValues[OrganizationRolePolicies.OrganizationIdRouteValue] = organization.Id.ToString();
         httpContext.Request.RouteValues[OrganizationRolePolicies.OrganizationRoleIdRouteValue] =
-            OrganizationRoleType.Sales.ToString();
+            OrganizationRoleTypeEnum.Sales.ToString();
         httpContext.User = new ClaimsPrincipal(new ClaimsIdentity(
             [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())], "Test"));
         var handler = new OrganizationRoleAuthorizationHandler(
@@ -254,7 +254,7 @@ public sealed class ApplicationModelTests
         await grantHandler.HandleAsync(viewerGrantContext);
         Assert.False(viewerGrantContext.HasSucceeded);
 
-        member.ChangeRole(OrganizationRoleType.Admin);
+        member.ChangeRole(OrganizationRoleTypeEnum.Admin);
         await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
         var adminGrantContext = new AuthorizationHandlerContext([grantRequirement], httpContext.User, null);
         await grantHandler.HandleAsync(adminGrantContext);

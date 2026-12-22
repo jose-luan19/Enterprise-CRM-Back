@@ -34,7 +34,7 @@ public sealed class OrganizationRoleConfiguration : IEntityTypeConfiguration<Org
         builder.HasData(
             new
             {
-                Id = OrganizationRoleType.Owner,
+                Id = OrganizationRoleTypeEnum.Owner,
                 Code = OrganizationRoleCodes.Owner,
                 Name = "Owner",
                 Description = "Full control of the organization",
@@ -44,7 +44,7 @@ public sealed class OrganizationRoleConfiguration : IEntityTypeConfiguration<Org
             },
             new
             {
-                Id = OrganizationRoleType.Admin,
+                Id = OrganizationRoleTypeEnum.Admin,
                 Code = OrganizationRoleCodes.Admin,
                 Name = "Admin",
                 Description = "Organization administration",
@@ -54,7 +54,7 @@ public sealed class OrganizationRoleConfiguration : IEntityTypeConfiguration<Org
             },
             new
             {
-                Id = OrganizationRoleType.Manager,
+                Id = OrganizationRoleTypeEnum.Manager,
                 Code = OrganizationRoleCodes.Manager,
                 Name = "Manager",
                 Description = "Team management",
@@ -64,7 +64,7 @@ public sealed class OrganizationRoleConfiguration : IEntityTypeConfiguration<Org
             },
             new
             {
-                Id = OrganizationRoleType.Sales,
+                Id = OrganizationRoleTypeEnum.Sales,
                 Code = OrganizationRoleCodes.Sales,
                 Name = "Sales",
                 Description = "Sales operations",
@@ -74,7 +74,7 @@ public sealed class OrganizationRoleConfiguration : IEntityTypeConfiguration<Org
             },
             new
             {
-                Id = OrganizationRoleType.Viewer,
+                Id = OrganizationRoleTypeEnum.Viewer,
                 Code = OrganizationRoleCodes.Viewer,
                 Name = "Viewer",
                 Description = "Read-only access",

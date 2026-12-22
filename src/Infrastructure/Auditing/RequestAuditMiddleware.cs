@@ -39,6 +39,7 @@ public sealed class RequestAuditMiddleware(RequestDelegate next)
         try
         {
             await next(context);
+
         }
         finally
         {

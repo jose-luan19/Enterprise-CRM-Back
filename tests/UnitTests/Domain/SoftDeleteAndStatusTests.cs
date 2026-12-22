@@ -66,7 +66,7 @@ public class SoftDeleteAndStatusTests
         var acceptedAtUtc = DateTime.UtcNow;
         const string plainTextToken = "one-time-invitation-token";
         var invitation = new OrganizationInvitation(
-            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleType.Viewer,
+            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleTypeEnum.Viewer,
             " user@example.com ", plainTextToken, acceptedAtUtc.AddHours(1));
 
         Assert.Equal(InvitationStatusEnum.Pending, invitation.Status);
@@ -90,7 +90,7 @@ public class SoftDeleteAndStatusTests
         var now = DateTime.UtcNow;
         const string expiredToken = "expired-token";
         var expiredInvitation = new OrganizationInvitation(
-            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleType.Viewer,
+            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleTypeEnum.Viewer,
             "expired@example.com", expiredToken, now.AddMinutes(1));
         Assert.Throws<InvalidOperationException>(() => expiredInvitation.Accept(expiredToken, now.AddMinutes(1)));
         expiredInvitation.Expire();
@@ -98,7 +98,7 @@ public class SoftDeleteAndStatusTests
 
         const string revokedToken = "revoked-token";
         var revokedInvitation = new OrganizationInvitation(
-            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleType.Viewer,
+            Guid.NewGuid(), Guid.NewGuid(), OrganizationRoleTypeEnum.Viewer,
             "revoked@example.com", revokedToken, now.AddHours(1));
         revokedInvitation.Revoke();
         Assert.Throws<InvalidOperationException>(() => revokedInvitation.Accept(revokedToken, now));

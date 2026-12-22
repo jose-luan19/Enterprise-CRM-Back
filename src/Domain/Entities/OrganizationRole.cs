@@ -8,7 +8,7 @@ public class OrganizationRole
     {
     }
 
-    public OrganizationRoleType Id { get; private set; }
+    public OrganizationRoleTypeEnum Id { get; private set; }
     public string Code { get; private set; } = null!;
     public string Name { get; private set; } = null!;
     public string Description { get; private set; } = null!;

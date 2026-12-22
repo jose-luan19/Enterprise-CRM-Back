@@ -1,0 +1,62 @@
+
+using Application.Interfaces.Repositories;
+using Application.Interfaces.Services;
+using FluentValidation;
+using MediatR;
+using TaskThread = System.Threading.Tasks.Task;
+
+namespace Application.Features.Authentication.Register.Commands;
+
+public sealed class RegisterCommandHandler(
+    IUserRegistrationService userRegistrationService,
+    IRegistrationCompletionService registrationCompletionService,
+    IUnitOfWork unitOfWork) : IRequestHandler<RegisterCommand>
+{
+    public async TaskThread Handle(
+        RegisterCommand request,
+        CancellationToken cancellationToken)
+    {
+        await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var userResult = await userRegistrationService.CreateUserAsync(
+                request.FirstName,
+                request.LastName,
+                request.Email,
+                request.Password);
+
+            if (!userResult.Succeeded)
+            {
+                throw new ValidationException(
+                    userResult.Errors.Select(error =>
+                        new FluentValidation.Results.ValidationFailure(
+                            "Identity",
+                            error)));
+            }
+
+            if (userResult.UserId is not Guid userId)
+            {
+                throw new InvalidOperationException(
+                    "User registration succeeded but no user ID was returned.");
+            }
+
+            await registrationCompletionService.CompleteAsync(
+                userId,
+                request.OrganizationName,
+                request.Document,
+                cancellationToken);
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            await unitOfWork.CommitTransactionAsync(cancellationToken);
+        }
+        catch
+        {
+            await unitOfWork.RollbackTransactionAsync(
+                CancellationToken.None);
+
+            throw;
+        }
+    }
+}
