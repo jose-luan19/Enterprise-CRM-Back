@@ -42,14 +42,14 @@ public class ExternalAuthenticationController(
         {
             result = await Send(command);
         }
-        catch (BusinessConflictException)
+        catch (BusinessConflictException exception)
         {
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
             var registrationErrorUrl = QueryHelpers.AddQueryString(
                 $"{frontendUrl}/register",
                 "error",
-                "organization_document_already_exists");
+                exception.Code);
 
             return Redirect(registrationErrorUrl);
         }

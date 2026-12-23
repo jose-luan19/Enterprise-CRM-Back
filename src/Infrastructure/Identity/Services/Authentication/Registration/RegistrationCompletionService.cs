@@ -27,10 +27,10 @@ public sealed class RegistrationCompletionService(
             cancellationToken);
 
         if (alreadyOwnsOrganization)
-        {
             throw new BusinessConflictException(
-                "The user already owns an organization.");
-        }
+                 "organization_already_owned",
+                 "The user already owns an organization.");
+
         var normalizedDocument = document.Trim();
 
         var documentExists = await organizationRepository.ExistsAsync(
@@ -38,10 +38,9 @@ public sealed class RegistrationCompletionService(
             cancellationToken);
 
         if (documentExists)
-        {
             throw new BusinessConflictException(
+                "organization_document_already_exists",
                 "An organization with this document already exists.");
-        }
 
         var organization = new Organization(
             organizationName,
