@@ -1,3 +1,4 @@
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -921,17 +922,19 @@ namespace Infrastructure.Persistence.Migrations
                 column: "OrganizationRoleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrganizationMembers_UserId",
-                schema: "crm",
-                table: "OrganizationMembers",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
                 name: "UX_OrganizationMembers_OrganizationId_UserId",
                 schema: "crm",
                 table: "OrganizationMembers",
                 columns: new[] { "OrganizationId", "UserId" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UX_OrganizationMembers_UserId_Owner",
+                schema: "crm",
+                table: "OrganizationMembers",
+                column: "UserId",
+                unique: true,
+                filter: "[OrganizationRoleId] = 1 AND [Status] <> 4");
 
             migrationBuilder.CreateIndex(
                 name: "UX_OrganizationRoles_Code",

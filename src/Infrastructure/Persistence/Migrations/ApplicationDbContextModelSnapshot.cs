@@ -431,7 +431,10 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrganizationRoleId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_OrganizationMembers_UserId_Owner")
+                        .HasFilter("[OrganizationRoleId] = 1 AND [Status] <> 4");
 
                     b.HasIndex("OrganizationId", "UserId")
                         .IsUnique()

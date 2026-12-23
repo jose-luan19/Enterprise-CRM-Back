@@ -22,7 +22,8 @@ public sealed class RegistrationCompletionService(
     {
         var alreadyOwnsOrganization = await organizationMemberRepository.ExistsAsync(
             x => x.UserId == userId &&
-                 x.OrganizationRoleId == OrganizationRoleTypeEnum.Owner,
+                 x.OrganizationRoleId == OrganizationRoleTypeEnum.Owner &&
+                 x.Status != MembershipStatusEnum.Removed,
             cancellationToken);
 
         if (alreadyOwnsOrganization)

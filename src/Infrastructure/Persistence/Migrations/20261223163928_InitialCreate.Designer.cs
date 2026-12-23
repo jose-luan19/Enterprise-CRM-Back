@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261222125236_InitialCreate")]
+    [Migration("20261223163928_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -434,7 +434,10 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrganizationRoleId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_OrganizationMembers_UserId_Owner")
+                        .HasFilter("[OrganizationRoleId] = 1 AND [Status] <> 4");
 
                     b.HasIndex("OrganizationId", "UserId")
                         .IsUnique()
