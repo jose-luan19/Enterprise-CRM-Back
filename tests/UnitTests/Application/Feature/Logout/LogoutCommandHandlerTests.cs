@@ -1,5 +1,5 @@
 using Application.Features.Authentication.Logout.Commands;
-using Application.Interfaces.Services;
+using Application.Interfaces.Authentication;
 using Moq;
 
 namespace UnitTests.Application.Feature.Logout;

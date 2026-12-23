@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Application.Interfaces.Services;
+using Application.Interfaces.Context;
 using Application.Models.User;
 using Domain.Enums;
 using Microsoft.AspNetCore.Http;

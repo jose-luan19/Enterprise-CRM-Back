@@ -1,4 +1,4 @@
-using Application.Interfaces.Services;
+using Application.Interfaces.Context;
 using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
@@ -113,5 +113,7 @@ public class UserForeignKeyModelTests
         public OperationActorDTO GetRequiredActor() => new(AuditActorTypesEnum.System, null);
 
         public IDisposable UseSystemActor() => throw new NotSupportedException();
+        public IDisposable UseUserActor(Guid userId) => throw new NotSupportedException();
+
     }
 }

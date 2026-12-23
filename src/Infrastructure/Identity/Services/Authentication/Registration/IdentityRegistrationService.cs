@@ -1,14 +1,14 @@
-using Application.Interfaces.Services;
+using Application.Interfaces.Authentication;
 using Application.Models.Authentication;
 using Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 
-namespace Infrastructure.Identity.Services.Authentication;
+namespace Infrastructure.Identity.Services.Authentication.Registration;
 
 public sealed class IdentityRegistrationService(
     UserManager<ApplicationUser> userManager) : IUserRegistrationService
 {
-    public async Task<UserRegistrationResultDTO> CreateUserAsync(
+    public async Task<UserRegistrationResult> CreateUserAsync(
         string firstName,
         string lastName,
         string email,
@@ -25,7 +25,7 @@ public sealed class IdentityRegistrationService(
 
         var result = await userManager.CreateAsync(user, password);
 
-        return new UserRegistrationResultDTO(
+        return new UserRegistrationResult(
             result.Succeeded,
             result.Succeeded ? user.Id : null,
             result.Errors.Select(error => error.Description));

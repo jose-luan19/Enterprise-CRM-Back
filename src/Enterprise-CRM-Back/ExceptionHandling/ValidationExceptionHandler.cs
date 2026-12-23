@@ -1,6 +1,6 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using FluentValidation;
 
 namespace Enterprise_CRM_Back.ExceptionHandling;
 

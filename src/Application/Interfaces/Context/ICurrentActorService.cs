@@ -1,6 +1,6 @@
 using Application.Models.User;
 
-namespace Application.Interfaces.Services;
+namespace Application.Interfaces.Context;
 
 public interface ICurrentActorService
 {

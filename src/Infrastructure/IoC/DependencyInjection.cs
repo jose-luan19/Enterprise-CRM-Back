@@ -1,7 +1,8 @@
 using System.Security.Claims;
+using Application.Interfaces.Authentication;
 using Application.Interfaces.Context;
+using Application.Interfaces.Organizations;
 using Application.Interfaces.Repositories;
-using Application.Interfaces.Services;
 using Application.Interfaces.Store;
 using Infrastructure.Auditing;
 using Infrastructure.Authorization.Handlers;
@@ -9,6 +10,9 @@ using Infrastructure.Authorization.Policies;
 using Infrastructure.Identity.Configuration;
 using Infrastructure.Identity.Models;
 using Infrastructure.Identity.Services.Authentication;
+using Infrastructure.Identity.Services.Authentication.External;
+using Infrastructure.Identity.Services.Authentication.External.Interfaces;
+using Infrastructure.Identity.Services.Authentication.Registration;
 using Infrastructure.Identity.Services.HttpContext;
 using Infrastructure.Identity.Stores;
 using Infrastructure.Persistence.Context;
@@ -23,7 +27,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenIddict.Validation.AspNetCore;
-using IAuthenticationService = Application.Interfaces.Services.IAuthenticationService;
+using IAuthenticationService = Application.Interfaces.Authentication.IAuthenticationService;
 namespace Infrastructure.IoC;
 
 public static class DependencyInjection
@@ -239,6 +243,9 @@ public static class DependencyInjection
         services.AddScoped<IUserRegistrationService, IdentityRegistrationService>();
         services.AddScoped<IRegistrationCompletionService, RegistrationCompletionService>();
         services.AddScoped<IExternalRegistrationStore, ExternalRegistrationStore>();
+        services.AddScoped<IExternalProviderEmailService, ExternalProviderEmailService>();
+        services.AddScoped<IExternalUserProvisioningService, ExternalUserProvisioningService>();
+        services.AddScoped<IExternalRegistrationService, ExternalRegistrationService>();
         #endregion
 
         #region Cache

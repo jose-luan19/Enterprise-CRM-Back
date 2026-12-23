@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Application.Interfaces.Store;
-using Application.Models.Authentication;
+using Application.Models.Authentication.External;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace Infrastructure.Identity.Stores;

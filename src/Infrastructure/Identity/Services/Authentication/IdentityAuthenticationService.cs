@@ -1,4 +1,4 @@
-using Application.Interfaces.Services;
+using Application.Interfaces.Authentication;
 using Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 

@@ -1,4 +1,4 @@
-using Application.Interfaces.Services;
+using Application.Interfaces.Authentication;
 using MediatR;
 
 namespace Application.Features.Authentication.Login.Commands;

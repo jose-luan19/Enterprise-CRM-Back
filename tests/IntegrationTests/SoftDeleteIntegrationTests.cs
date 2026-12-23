@@ -1,11 +1,9 @@
 using System.Security.Claims;
-using Application.Interfaces.Services;
+using Application.Interfaces.Context;
 using Application.Models.User;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Auditing;
-using Infrastructure.Identity.Models;
-using Infrastructure.Identity.Services;
 using Infrastructure.Identity.Services.HttpContext;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
@@ -28,7 +26,7 @@ public class SoftDeleteIntegrationTests
             Guid.NewGuid(), CustomerTypesEnum.Company, CustomerStatusEnum.Active);
 
         context.Customers.Add(customer);
-        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken );
+        await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         context.Customers.Remove(customer);
         await context.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
@@ -257,5 +255,6 @@ public class SoftDeleteIntegrationTests
         public OperationActorDTO GetRequiredActor() => _actor;
 
         public IDisposable UseSystemActor() => throw new NotSupportedException();
+        public IDisposable UseUserActor(Guid userId) => throw new NotSupportedException();
     }
 }

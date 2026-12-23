@@ -1,6 +1,7 @@
 
+using Application.Interfaces.Authentication;
+using Application.Interfaces.Organizations;
 using Application.Interfaces.Repositories;
-using Application.Interfaces.Services;
 using FluentValidation;
 using MediatR;
 using TaskThread = System.Threading.Tasks.Task;

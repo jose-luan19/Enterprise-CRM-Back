@@ -1,5 +1,5 @@
 using Application.Features.Authentication.Login.Commands;
-using Application.Interfaces.Services;
+using Application.Interfaces.Authentication;
 using Moq;
 
 namespace UnitTests.Application.Feature.Login;

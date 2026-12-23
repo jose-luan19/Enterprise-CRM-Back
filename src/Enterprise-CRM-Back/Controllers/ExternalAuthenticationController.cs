@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using Application.Exceptions;
 using Application.Features.Authentication.ExternalLogin.Commands;
 using Application.Interfaces.Store;
-using Application.Models.Authentication;
+using Application.Models.Authentication.External;
 using Enterprise_CRM_Back.Controllers.Base;
 using Infrastructure.Identity.Models;
 using MediatR;
@@ -16,8 +16,8 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace Enterprise_CRM_Back.Controllers;
 
 public class ExternalAuthenticationController(
-    ISender sender, 
-    IConfiguration configuration, 
+    ISender sender,
+    IConfiguration configuration,
     SignInManager<ApplicationUser> signInManager,
     IExternalRegistrationStore registrationStore,
     IDataProtectionProvider dataProtectionProvider) : BaseApiController(sender)
@@ -34,7 +34,7 @@ public class ExternalAuthenticationController(
     public async Task<IActionResult> Callback(
     [FromQuery] ExternalLoginCommand command)
     {
-        ExternalLoginResultDTO result;
+        ExternalLoginResult result;
         var frontendUrl = configuration["Frontend:BaseUrl"];
 
 

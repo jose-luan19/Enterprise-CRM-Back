@@ -1,4 +1,4 @@
-using Application.Models.Authentication;
+using Application.Models.Authentication.External;
 
 namespace Application.Interfaces.Store;
 

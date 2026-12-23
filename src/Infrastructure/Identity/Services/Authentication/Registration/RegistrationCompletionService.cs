@@ -1,13 +1,13 @@
 
 using Application.Exceptions;
+using Application.Interfaces.Organizations;
 using Application.Interfaces.Repositories;
-using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
 using TaskThread = System.Threading.Tasks.Task;
 
 
-namespace Infrastructure.Identity.Services.Authentication;
+namespace Infrastructure.Identity.Services.Authentication.Registration;
 
 public sealed class RegistrationCompletionService(
     IBaseRepository<Organization> organizationRepository,
@@ -20,6 +20,16 @@ public sealed class RegistrationCompletionService(
         string document,
         CancellationToken cancellationToken = default)
     {
+        var alreadyOwnsOrganization = await organizationMemberRepository.ExistsAsync(
+            x => x.UserId == userId &&
+                 x.OrganizationRoleId == OrganizationRoleTypeEnum.Owner,
+            cancellationToken);
+
+        if (alreadyOwnsOrganization)
+        {
+            throw new BusinessConflictException(
+                "The user already owns an organization.");
+        }
         var normalizedDocument = document.Trim();
 
         var documentExists = await organizationRepository.ExistsAsync(
