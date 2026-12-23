@@ -18,6 +18,7 @@ using Infrastructure.Identity.Stores;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Services.Organizations;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -246,6 +247,7 @@ public static class DependencyInjection
         services.AddScoped<IExternalProviderEmailService, ExternalProviderEmailService>();
         services.AddScoped<IExternalUserProvisioningService, ExternalUserProvisioningService>();
         services.AddScoped<IExternalRegistrationService, ExternalRegistrationService>();
+        services.AddScoped<IOrganizationInvitationAcceptanceService, OrganizationInvitationAcceptanceService>();
         #endregion
 
         #region Cache
