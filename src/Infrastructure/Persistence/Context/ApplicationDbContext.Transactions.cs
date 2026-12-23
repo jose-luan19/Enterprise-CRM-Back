@@ -1,15 +1,22 @@
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+
 namespace Infrastructure.Persistence.Context;
 
 public partial class ApplicationDbContext
 {
-    public async Task BeginTransactionAsync(CancellationToken cancellationToken)
+    public async Task BeginTransactionAsync(
+        IsolationLevel isolationLevel,
+        CancellationToken cancellationToken)
     {
         if (_currentTransaction is not null)
             throw new InvalidOperationException(
                 "A transaction is already active.");
 
         _currentTransaction =
-            await Database.BeginTransactionAsync(cancellationToken);
+            await Database.BeginTransactionAsync(
+                isolationLevel,
+                cancellationToken);
     }
 
     public async Task CommitTransactionAsync(CancellationToken cancellationToken)

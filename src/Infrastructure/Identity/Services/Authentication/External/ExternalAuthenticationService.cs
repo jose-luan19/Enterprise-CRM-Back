@@ -334,22 +334,21 @@ public sealed class ExternalAuthenticationService(
         ApplicationUser? existingUser,
         CancellationToken cancellationToken)
     {
-        var registrationData = await registrationStore.ConsumeAsync(
+        try
+        {
+            var registrationData = await registrationStore.ConsumeAsync(
             registrationId,
             cancellationToken);
 
-        if (registrationData is null)
-        {
-            if (existingUser is not null)
-                await signInManager.SignOutAsync();
+            if (registrationData is null)
+            {
+                if (existingUser is not null)
+                    await signInManager.SignOutAsync();
 
-            await ClearExternalCookieAsync();
+                await ClearExternalCookieAsync();
 
-            return Failure("registration_expired");
-        }
-
-        try
-        {
+                return Failure("registration_expired");
+            }
 
             var registrationResult = await externalRegistrationService.RegisterAsync(
                 new ExternalRegistrationRequest(

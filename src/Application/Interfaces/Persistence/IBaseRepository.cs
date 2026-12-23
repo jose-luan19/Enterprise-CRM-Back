@@ -6,8 +6,9 @@ namespace Application.Interfaces.Repositories;
 public interface IBaseRepository<TEntity>
     where TEntity : class
 {
-    Task<TEntity?> GetByIdAsync(
-        Guid id,
+    Task<TEntity?> GetByIdAsync<TKey>(
+        TKey id,
+        Expression<Func<TEntity, TKey>> keySelector,
         CancellationToken cancellationToken = default);
 
     Task<TEntity?> GetByFieldAsync(
@@ -23,8 +24,9 @@ public interface IBaseRepository<TEntity>
 
     Task<PagedResult<TEntity>> GetPaginatedAsync(
         PaginationParams pagination,
+        Expression<Func<TEntity, object>> orderBy,
+        Expression<Func<TEntity, object>>? thenOrderBy = null,
         Expression<Func<TEntity, bool>>? filter = null,
-        Expression<Func<TEntity, object>>? orderBy = null,
         bool descending = false,
         CancellationToken cancellationToken = default);
 

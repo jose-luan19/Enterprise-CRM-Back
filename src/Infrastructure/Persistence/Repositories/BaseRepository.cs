@@ -1,8 +1,6 @@
-
 using System.Linq.Expressions;
 using Application.Common.Models;
 using Application.Interfaces.Repositories;
-using Domain.Entities.AbstractEntities;
 using Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,17 +9,26 @@ namespace Infrastructure.Persistence.Repositories;
 public class BaseRepository<TEntity>(
     ApplicationDbContext context)
     : IBaseRepository<TEntity>
-    where TEntity : BaseEntity
+    where TEntity : class
 {
     protected readonly ApplicationDbContext Context = context;
     protected readonly DbSet<TEntity> DbSet = context.Set<TEntity>();
 
-    public virtual async Task<TEntity?> GetByIdAsync(
-        Guid id,
+    public virtual async Task<TEntity?> GetByIdAsync<TKey>(
+        TKey id,
+        Expression<Func<TEntity, TKey>> keySelector,
         CancellationToken cancellationToken = default)
     {
-        return await DbSet.FindAsync(
-            [id],
+        ArgumentNullException.ThrowIfNull(keySelector);
+
+        var predicate = Expression.Lambda<Func<TEntity, bool>>(
+            Expression.Equal(
+                keySelector.Body,
+                Expression.Constant(id, typeof(TKey))),
+            keySelector.Parameters);
+
+        return await DbSet.FirstOrDefaultAsync(
+            predicate,
             cancellationToken);
     }
 
@@ -51,12 +58,14 @@ public class BaseRepository<TEntity>(
 
     public virtual async Task<PagedResult<TEntity>> GetPaginatedAsync(
         PaginationParams pagination,
+        Expression<Func<TEntity, object>> orderBy,
+        Expression<Func<TEntity, object>>? thenOrderBy = null,
         Expression<Func<TEntity, bool>>? filter = null,
-        Expression<Func<TEntity, object>>? orderBy = null,
         bool descending = false,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(pagination);
+        ArgumentNullException.ThrowIfNull(orderBy);
 
         if (pagination.PageNumber < 1)
             throw new ArgumentOutOfRangeException(nameof(pagination.PageNumber));
@@ -71,20 +80,18 @@ public class BaseRepository<TEntity>(
 
         var totalCount = await query.CountAsync(cancellationToken);
 
-        if (orderBy is not null)
+        IOrderedQueryable<TEntity> orderedQuery = descending
+            ? query.OrderByDescending(orderBy)
+            : query.OrderBy(orderBy);
+
+        if (thenOrderBy is not null)
         {
-            query = descending
-                ? query.OrderByDescending(orderBy)
-                : query.OrderBy(orderBy);
-        }
-        else
-        {
-            query = query
-                .OrderByDescending(x => x.CreatedAt)
-                .ThenByDescending(x => x.Id);
+            orderedQuery = descending
+                ? orderedQuery.ThenByDescending(thenOrderBy)
+                : orderedQuery.ThenBy(thenOrderBy);
         }
 
-        var items = await query
+        var items = await orderedQuery
             .Skip((pagination.PageNumber - 1) * pagination.PageSize)
             .Take(pagination.PageSize)
             .ToListAsync(cancellationToken);

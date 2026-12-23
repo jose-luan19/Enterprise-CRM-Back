@@ -17,7 +17,7 @@ public sealed class RegisterCommandHandler(
         RegisterCommand request,
         CancellationToken cancellationToken)
     {
-        await unitOfWork.BeginTransactionAsync(cancellationToken);
+        await unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
 
         try
         {

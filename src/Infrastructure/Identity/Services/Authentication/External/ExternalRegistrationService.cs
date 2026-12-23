@@ -20,7 +20,7 @@ public sealed class ExternalRegistrationService(
        ExternalRegistrationRequest request,
        CancellationToken cancellationToken = default)
     {
-        await unitOfWork.BeginTransactionAsync(cancellationToken);
+        await unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
 
         try
         {

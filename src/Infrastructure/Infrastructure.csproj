@@ -32,7 +32,6 @@
 
   <ItemGroup>
     <Folder Include="Persistence\Migrations\" />
-    <Folder Include="Persistence\Services\" />
   </ItemGroup>
 
 </Project>
