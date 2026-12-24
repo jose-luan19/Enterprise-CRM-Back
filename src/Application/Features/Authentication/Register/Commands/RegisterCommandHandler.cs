@@ -11,14 +11,15 @@ namespace Application.Features.Authentication.Register.Commands;
 public sealed class RegisterCommandHandler(
     IUserRegistrationService userRegistrationService,
     IRegistrationCompletionService registrationCompletionService,
-    IUnitOfWork unitOfWork) : IRequestHandler<RegisterCommand>
+    IUnitOfWork unitOfWork,
+    IEmailConfirmationService emailConfirmationService) : IRequestHandler<RegisterCommand>
 {
     public async TaskThread Handle(
         RegisterCommand request,
         CancellationToken cancellationToken)
     {
         await unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
-
+        var transactionCommitted = false;
         try
         {
             var userResult = await userRegistrationService.CreateUserAsync(
@@ -51,11 +52,13 @@ public sealed class RegisterCommandHandler(
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+            await emailConfirmationService.SendConfirmationAsync(userId, cancellationToken);
         }
         catch
         {
-            await unitOfWork.RollbackTransactionAsync(
-                CancellationToken.None);
+            if (!transactionCommitted)
+                await unitOfWork.RollbackTransactionAsync(CancellationToken.None);
 
             throw;
         }

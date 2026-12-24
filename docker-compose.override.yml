@@ -13,6 +13,7 @@ services:
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET}
       Authentication__GitHub__ClientId: ${GITHUB_CLIENT_ID}
       Authentication__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET}
+      Authentication__EmailConfirmationUrl: "https://localhost:4200/confirm-email"
     ports:
       - "8081:8081"
       - "8080:8080"

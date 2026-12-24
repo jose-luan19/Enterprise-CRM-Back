@@ -1,11 +1,17 @@
+using Application.Interfaces.Authentication;
 using MediatR;
 
 namespace Application.Features.Authentication.ConfirmEmail.Commands;
 
-public sealed class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
+public sealed class ConfirmEmailCommandHandler(IEmailConfirmationService emailConfirmationService) : IRequestHandler<ConfirmEmailCommand>
 {
-    public async Task Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
+    public Task Handle(
+        ConfirmEmailCommand request,
+        CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return emailConfirmationService.ConfirmAsync(
+            request.UserId,
+            request.Token,
+            cancellationToken);
     }
 }

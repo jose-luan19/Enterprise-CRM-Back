@@ -2,4 +2,4 @@ using MediatR;
 
 namespace Application.Features.Authentication.ConfirmEmail.Commands;
 
-public sealed record ConfirmEmailCommand : IRequest;
+public sealed record ConfirmEmailCommand(Guid UserId, string Token) : IRequest;

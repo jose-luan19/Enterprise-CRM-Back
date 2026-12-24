@@ -1,5 +1,6 @@
 using System.Data;
 using Application.Exceptions;
+using Application.Interfaces.Authentication;
 using Application.Interfaces.Context;
 using Application.Interfaces.Organizations;
 using Application.Interfaces.Repositories;
@@ -18,7 +19,8 @@ public sealed class OrganizationInvitationAcceptanceService(
     IBaseRepository<Organization> organizationRepository,
     UserManager<ApplicationUser> userManager,
     ICurrentUserContext currentUser,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IEmailConfirmationService emailConfirmationService)
     : IOrganizationInvitationAcceptanceService
 {
     public async Task<InvitationAcceptanceResult> AcceptAsync(
@@ -28,9 +30,8 @@ public sealed class OrganizationInvitationAcceptanceService(
         ArgumentNullException.ThrowIfNull(request);
         ArgumentException.ThrowIfNullOrWhiteSpace(request.Token);
 
-        await unitOfWork.BeginTransactionAsync(
-            IsolationLevel.Serializable,
-            cancellationToken);
+        await unitOfWork.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        var transactionCommitted = false;
 
         try
         {
@@ -166,6 +167,10 @@ public sealed class OrganizationInvitationAcceptanceService(
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             await unitOfWork.CommitTransactionAsync(cancellationToken);
+            transactionCommitted = true;
+            if (userCreated)
+                await emailConfirmationService.SendConfirmationAsync(userId, cancellationToken);
+
 
             return new InvitationAcceptanceResult(
                 userId,
@@ -174,8 +179,8 @@ public sealed class OrganizationInvitationAcceptanceService(
         }
         catch
         {
-            await unitOfWork.RollbackTransactionAsync(
-                CancellationToken.None);
+            if (!transactionCommitted)
+                await unitOfWork.RollbackTransactionAsync(CancellationToken.None);
 
             throw;
         }

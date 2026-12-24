@@ -1,6 +1,8 @@
+using Application.Features.Authentication.ConfirmEmail.Commands;
 using Application.Features.Authentication.Login.Commands;
 using Application.Features.Authentication.Logout.Commands;
 using Application.Features.Authentication.Register.Commands;
+using Application.Features.Authentication.ResendEmail.Commands;
 using Enterprise_CRM_Back.Controllers.Base;
 using MediatR;
 using Microsoft.AspNetCore.Antiforgery;
@@ -57,6 +59,22 @@ public class AuthenticationController(ISender sender, IAntiforgery antiforgery) 
     {
         await Send(new LogoutCommand());
 
+        return NoContent();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("confirm-email")]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailCommand command, CancellationToken cancellationToken)
+    {
+        await Send(command, cancellationToken);
+        return NoContent();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("resend-email-confirmation")]
+    public async Task<IActionResult> ResendEmailConfirmation([FromBody] ResendEmailConfirmationCommand command, CancellationToken cancellationToken)
+    {
+        await Send(command, cancellationToken);
         return NoContent();
     }
 }

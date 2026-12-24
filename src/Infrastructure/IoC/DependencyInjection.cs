@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Application.Interfaces.Authentication;
 using Application.Interfaces.Context;
+using Application.Interfaces.Email;
 using Application.Interfaces.Organizations;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Store;
@@ -10,14 +11,17 @@ using Infrastructure.Authorization.Policies;
 using Infrastructure.Identity.Configuration;
 using Infrastructure.Identity.Models;
 using Infrastructure.Identity.Services.Authentication;
+using Infrastructure.Identity.Services.Authentication.Email;
 using Infrastructure.Identity.Services.Authentication.External;
 using Infrastructure.Identity.Services.Authentication.External.Interfaces;
 using Infrastructure.Identity.Services.Authentication.Registration;
 using Infrastructure.Identity.Services.HttpContext;
 using Infrastructure.Identity.Stores;
+using Infrastructure.Options.Email;
 using Infrastructure.Persistence.Context;
 using Infrastructure.Persistence.Interceptors;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Services.Email;
 using Infrastructure.Services.Organizations;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -248,10 +252,16 @@ public static class DependencyInjection
         services.AddScoped<IExternalUserProvisioningService, ExternalUserProvisioningService>();
         services.AddScoped<IExternalRegistrationService, ExternalRegistrationService>();
         services.AddScoped<IOrganizationInvitationAcceptanceService, OrganizationInvitationAcceptanceService>();
+        services.AddScoped<IEmailConfirmationService, EmailConfirmationService>();
         #endregion
 
         #region Cache
         services.AddDistributedMemoryCache();
+        #endregion
+
+        #region Email
+        services.Configure<SmtpOptions>(configuration.GetSection("Smtp"));
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
         #endregion
 
         return services;
