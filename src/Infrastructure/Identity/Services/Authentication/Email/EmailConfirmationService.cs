@@ -1,15 +1,18 @@
+using System.Text;
 using Application.Interfaces.Authentication;
 using Application.Interfaces.Email;
 using Infrastructure.Identity.Models;
+using Infrastructure.Options.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
-using System.Text;
+using Microsoft.Extensions.Options;
 
 namespace Infrastructure.Identity.Services.Authentication.Email;
 
-public sealed class EmailConfirmationService(UserManager<ApplicationUser> userManager, IEmailSender emailSender, IConfiguration configuration) : IEmailConfirmationService
+public sealed class EmailConfirmationService(UserManager<ApplicationUser> userManager, IEmailSender emailSender, IConfiguration configuration, IOptions<EmailOptions> emailOptions) : IEmailConfirmationService
 {
+    private readonly EmailOptions _emailOptions = emailOptions.Value;
     public async Task SendConfirmationAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var user = await userManager.FindByIdAsync(userId.ToString()) ?? throw new InvalidOperationException("User not found.");
@@ -26,9 +29,12 @@ public sealed class EmailConfirmationService(UserManager<ApplicationUser> userMa
 
         var confirmationLink = QueryHelpers.AddQueryString(confirmationUrl, new Dictionary<string, string?> { ["userId"] = userId.ToString(), ["token"] = encodedToken });
 
-        var htmlBody = $"<p>Olá!</p><p>Para confirmar seu endereço de e-mail, clique no link abaixo:</p><p><a href=\"{confirmationLink}\">Confirmar e-mail</a></p>";
+        var htmlBody = $"<h2>Bem-vindo ao {_emailOptions.ApplicationName}!</h2><p>Olá!</p><p>Recebemos seu cadastro no {_emailOptions.ApplicationName}." +
+            $"</p><p>Para ativar sua conta, confirme seu endereço de e-mail clicando no botão abaixo:</p><p><a href=\"{confirmationLink}\">" +
+            $"Confirmar meu e-mail</a></p><p>Se você não realizou esse cadastro, ignore esta mensagem.</p><hr/><p><small>{_emailOptions.ApplicationName} " +
+            $"| Plataforma desenvolvida por Portfólio Luan</small></p>";
 
-        await emailSender.SendAsync(email, "Confirmação de e-mail", htmlBody, cancellationToken);
+        await emailSender.SendAsync(email, $"[{_emailOptions.ApplicationName}] Confirme seu endereço de e-mail", htmlBody, cancellationToken);
     }
 
     public async Task ConfirmAsync(Guid userId, string token, CancellationToken cancellationToken = default)
