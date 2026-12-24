@@ -1,8 +1,10 @@
 using System.Text;
+using Application.Exceptions;
 using Application.Interfaces.Authentication;
 using Application.Interfaces.Email;
 using Infrastructure.Identity.Models;
 using Infrastructure.Options.Email;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
@@ -15,7 +17,7 @@ public sealed class EmailConfirmationService(UserManager<ApplicationUser> userMa
     private readonly EmailOptions _emailOptions = emailOptions.Value;
     public async Task SendConfirmationAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        var user = await userManager.FindByIdAsync(userId.ToString()) ?? throw new InvalidOperationException("User not found.");
+        var user = await userManager.FindByIdAsync(userId.ToString()) ?? throw new EmailConfirmationException("User not found.", StatusCodes.Status404NotFound);
 
         if (user.EmailConfirmed)
             return;
@@ -52,13 +54,13 @@ public sealed class EmailConfirmationService(UserManager<ApplicationUser> userMa
         }
         catch (FormatException)
         {
-            throw new InvalidOperationException("Invalid email confirmation token.");
+            throw new EmailConfirmationException("Invalid email confirmation token.", StatusCodes.Status400BadRequest);
         }
 
         var result = await userManager.ConfirmEmailAsync(user, decodedToken);
 
         if (!result.Succeeded)
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));
+            throw new EmailConfirmationException("Email confirmation failed. The token may be invalid or expired.", StatusCodes.Status400BadRequest);
     }
 
     public async Task ResendConfirmationAsync(string email, CancellationToken cancellationToken = default)

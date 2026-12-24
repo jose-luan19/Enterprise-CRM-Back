@@ -17,6 +17,7 @@ public class Program
         builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
         builder.Services.AddExceptionHandler<BusinessConflictExceptionHandler>();
         builder.Services.AddExceptionHandler<IdentityOperationExceptionHandler>();
+        builder.Services.AddExceptionHandler<EmailConfirmationExceptionHandler>();
         builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
         builder.Services.AddProblemDetails();
         builder.Services.AddApplication();

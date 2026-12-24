@@ -1,6 +1,7 @@
+using Application.Features.Authentication.Login.Commands;
 using FluentValidation;
 
-namespace Application.Features.Authentication.Login.Commands.Validators;
+namespace Application.Features.Authentication.Login.Validators;
 
 public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
 {
