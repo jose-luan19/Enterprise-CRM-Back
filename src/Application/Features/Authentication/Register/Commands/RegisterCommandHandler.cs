@@ -52,6 +52,7 @@ public sealed class RegisterCommandHandler(
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             await unitOfWork.CommitTransactionAsync(cancellationToken);
+            transactionCommitted = true;
 
             await emailConfirmationService.SendConfirmationAsync(userId, cancellationToken);
         }

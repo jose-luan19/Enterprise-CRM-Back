@@ -14,6 +14,11 @@ services:
       Authentication__GitHub__ClientId: ${GITHUB_CLIENT_ID}
       Authentication__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET}
       Authentication__EmailConfirmationUrl: "https://localhost:4200/confirm-email"
+      Smtp__Host: mailpit
+      Smtp__Port: "1025"
+      Smtp__UseStartTls: "false"
+      Smtp__SenderEmail: no-reply@enterprise-crm.local
+      Smtp__SenderName: Enterprise CRM
     ports:
       - "8081:8081"
       - "8080:8080"
@@ -23,6 +28,8 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -46,6 +53,14 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: enterprise-crm-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
 volumes:
   enterprise_crm_sqlserver_data:
