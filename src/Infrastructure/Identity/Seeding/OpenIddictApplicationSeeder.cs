@@ -41,7 +41,7 @@ public static class OpenIddictApplicationSeeder
         var descriptor = new OpenIddictApplicationDescriptor
         {
             ClientId = clientId,
-            DisplayName = "Enterprise CRM Angular",
+            DisplayName = "Luan CRM Angular",
             ClientType = OpenIddictConstants.ClientTypes.Public,
             ConsentType = OpenIddictConstants.ConsentTypes.Implicit
         };

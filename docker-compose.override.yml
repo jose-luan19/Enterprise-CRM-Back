@@ -21,7 +21,7 @@ services:
       Smtp__Password: ${BREVO_SMTP_KEY}
       Email__SenderEmail: luanportifolio@gmail.com
       Email__SenderName: Portfólio Luan
-      Email__ApplicationName: Enterprise CRM
+      Email__ApplicationName: Luan CRM
 
     ports:
       - "8081:8081"

@@ -51,7 +51,7 @@ public class Program
             app.MapOpenApi().AllowAnonymous();
             app.UseSwaggerUI(options =>
             {
-                options.SwaggerEndpoint("/openapi/v1.json", "Enterprise CRM API");
+                options.SwaggerEndpoint("/openapi/v1.json", "Luan CRM API");
             });
         }
 
