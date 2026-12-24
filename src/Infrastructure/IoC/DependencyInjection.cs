@@ -261,6 +261,7 @@ public static class DependencyInjection
 
         #region Email
         services.Configure<SmtpOptions>(configuration.GetSection("Smtp"));
+        services.Configure<EmailOptions>(configuration.GetSection("Email"));
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         #endregion
 

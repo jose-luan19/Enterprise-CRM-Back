@@ -1,5 +1,6 @@
 
 using Application.Interfaces.Authentication;
+using Application.Interfaces.Context;
 using Application.Interfaces.Organizations;
 using Application.Interfaces.Repositories;
 using FluentValidation;
@@ -12,7 +13,8 @@ public sealed class RegisterCommandHandler(
     IUserRegistrationService userRegistrationService,
     IRegistrationCompletionService registrationCompletionService,
     IUnitOfWork unitOfWork,
-    IEmailConfirmationService emailConfirmationService) : IRequestHandler<RegisterCommand>
+    IEmailConfirmationService emailConfirmationService,
+    ICurrentActorService currentActorService) : IRequestHandler<RegisterCommand>
 {
     public async TaskThread Handle(
         RegisterCommand request,
@@ -43,13 +45,11 @@ public sealed class RegisterCommandHandler(
                     "User registration succeeded but no user ID was returned.");
             }
 
-            await registrationCompletionService.CompleteAsync(
-                userId,
-                request.OrganizationName,
-                request.Document,
-                cancellationToken);
-
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            using (currentActorService.UseUserActor(userId))
+            {
+                await registrationCompletionService.CompleteAsync(userId, request.OrganizationName, request.Document, cancellationToken);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
 
             await unitOfWork.CommitTransactionAsync(cancellationToken);
             transactionCommitted = true;

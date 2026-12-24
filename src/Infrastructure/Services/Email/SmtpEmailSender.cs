@@ -8,14 +8,15 @@ using MimeKit;
 
 namespace Infrastructure.Services.Email;
 
-public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
+public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, IOptions<EmailOptions> emailOptions) : IEmailSender
 {
     private readonly SmtpOptions _options = options.Value;
+    private readonly EmailOptions _emailOptions = emailOptions.Value;
 
     public async Task SendAsync(string recipient, string subject, string htmlBody, CancellationToken cancellationToken = default)
     {
         var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(_options.SenderName, _options.SenderEmail));
+        message.From.Add(new MailboxAddress(_emailOptions.SenderName, _emailOptions.SenderEmail));
         message.To.Add(MailboxAddress.Parse(recipient));
         message.Subject = subject;
         message.Body = new BodyBuilder { HtmlBody = htmlBody }.ToMessageBody();

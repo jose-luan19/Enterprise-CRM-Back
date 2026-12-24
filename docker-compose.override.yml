@@ -14,11 +14,15 @@ services:
       Authentication__GitHub__ClientId: ${GITHUB_CLIENT_ID}
       Authentication__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET}
       Authentication__EmailConfirmationUrl: "https://localhost:4200/confirm-email"
-      Smtp__Host: mailpit
-      Smtp__Port: "1025"
-      Smtp__UseStartTls: "false"
-      Smtp__SenderEmail: no-reply@enterprise-crm.local
-      Smtp__SenderName: Enterprise CRM
+      Smtp__Host: smtp-relay.brevo.com
+      Smtp__Port: "587"
+      Smtp__UseStartTls: "true"
+      Smtp__Username: ${BREVO_SMTP_USERNAME}
+      Smtp__Password: ${BREVO_SMTP_KEY}
+      Email__SenderEmail: luanportifolio@gmail.com
+      Email__SenderName: Portfólio Luan
+      Email__ApplicationName: Enterprise CRM
+
     ports:
       - "8081:8081"
       - "8080:8080"
@@ -28,8 +32,6 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
-      mailpit:
-        condition: service_started
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -54,13 +56,6 @@ services:
       retries: 10
       start_period: 30s
 
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: enterprise-crm-mailpit
-    restart: unless-stopped
-    ports:
-      - "1025:1025"
-      - "8025:8025"
 
 volumes:
   enterprise_crm_sqlserver_data:
