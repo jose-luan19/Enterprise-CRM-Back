@@ -17,6 +17,7 @@ public sealed class ExternalAuthenticationService(
     IHttpContextAccessor httpContextAccessor,
     IExternalRegistrationStore registrationStore,
     IExternalProviderEmailService providerEmailService,
+    IEmailConfirmationService emailConfirmationService,
     IExternalRegistrationService externalRegistrationService) : IExternalAuthenticationService
 {
     private const string GoogleProvider = "Google";
@@ -107,12 +108,6 @@ public sealed class ExternalAuthenticationService(
             return Failure("two_factor_required");
         }
 
-        if (signInResult.IsNotAllowed)
-        {
-            await ClearExternalCookieAsync();
-            return Failure("account_not_allowed");
-        }
-
         // 2. Recupera um e-mail comprovadamente verificado.
         var email = await providerEmailService.GetVerifiedEmailAsync(
             externalInfo,
@@ -124,13 +119,102 @@ public sealed class ExternalAuthenticationService(
             return Failure("verified_email_required");
         }
 
-        // 3. Não vincula automaticamente contas pelo e-mail.
+        // 3. Contas locais sem e-mail confirmado exigem confirmação antes do vínculo.
         var existingUser = await userManager.FindByEmailAsync(email);
 
         if (existingUser is not null)
         {
+            if (signInResult.IsNotAllowed && existingUser.EmailConfirmed)
+            {
+                await ClearExternalCookieAsync();
+                return Failure("account_not_allowed");
+            }
+
+            if (await userManager.IsLockedOutAsync(existingUser))
+            {
+                await ClearExternalCookieAsync();
+                return Failure("account_locked");
+            }
+
+            if (await userManager.GetTwoFactorEnabledAsync(existingUser))
+            {
+                await ClearExternalCookieAsync();
+                return Failure("two_factor_required");
+            }
+
+            if (!existingUser.EmailConfirmed)
+            {
+                try
+                {
+                    await emailConfirmationService.SendExternalAccountLinkConfirmationAsync(
+                        existingUser.Id,
+                        externalInfo.LoginProvider,
+                        externalInfo.ProviderKey,
+                        email,
+                        cancellationToken);
+                }
+                finally
+                {
+                    await ClearExternalCookieAsync();
+                }
+
+                return Failure("email_confirmation_required");
+            }
+
+            var linkedUser = await userManager.FindByLoginAsync(
+                externalInfo.LoginProvider,
+                externalInfo.ProviderKey);
+
+            if (linkedUser is not null && linkedUser.Id != existingUser.Id)
+            {
+                await ClearExternalCookieAsync();
+                return Failure("external_account_link_failed");
+            }
+
+            if (linkedUser is null)
+            {
+                var addLoginResult = await userManager.AddLoginAsync(
+                    existingUser,
+                    new UserLoginInfo(
+                        externalInfo.LoginProvider,
+                        externalInfo.ProviderKey,
+                        externalInfo.LoginProvider));
+
+                if (!addLoginResult.Succeeded)
+                {
+                    await ClearExternalCookieAsync();
+                    return Failure("external_account_link_failed");
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(registrationId))
+            {
+                var registrationResult = await CompleteRegistrationAndSignInAsync(
+                    externalInfo,
+                    registrationId,
+                    existingUser.FirstName,
+                    existingUser.LastName,
+                    existingUser.Email ?? email,
+                    returnUrl,
+                    existingUser,
+                    cancellationToken);
+
+                if (!registrationResult.Succeeded)
+                    return registrationResult;
+            }
+
+            await signInManager.SignInAsync(
+                existingUser,
+                isPersistent: false,
+                authenticationMethod: externalInfo.LoginProvider);
             await ClearExternalCookieAsync();
-            return Failure("account_already_exists");
+            return Success(returnUrl);
+        }
+
+        if (signInResult.IsNotAllowed)
+        {
+            await ClearExternalCookieAsync();
+            return Failure("account_not_allowed");
         }
 
         // 4. Cadastro de novos usuários exige um fluxo de registro.

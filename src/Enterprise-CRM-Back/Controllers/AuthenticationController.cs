@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Application.Features.Authentication.ConfirmEmail.Commands;
 using Application.Features.Authentication.Login.Commands;
 using Application.Features.Authentication.Logout.Commands;
@@ -13,6 +14,34 @@ namespace Enterprise_CRM_Back.Controllers;
 
 public class AuthenticationController(ISender sender, IAntiforgery antiforgery) : BaseApiController(sender)
 {
+    [HttpGet("me")]
+    public IActionResult GetCurrentUser()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var roles = User.FindAll(ClaimTypes.Role)
+            .Select(claim => claim.Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        return Ok(new
+        {
+            id = userId,
+            email = User.FindFirstValue(ClaimTypes.Email),
+            name = User.Identity?.Name,
+            roles,
+            userType = roles.Contains("PlatformAdmin", StringComparer.Ordinal)
+                ? "PlatformAdmin"
+                : "Member"
+        });
+    }
+
     [AllowAnonymous]
     [HttpGet("antiforgery")]
     public IActionResult GetAntiforgeryToken()

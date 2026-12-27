@@ -12,6 +12,7 @@ public sealed class ConfirmEmailCommandHandler(IEmailConfirmationService emailCo
         return emailConfirmationService.ConfirmAsync(
             request.UserId,
             request.Token,
+            request.ExternalLinkToken,
             cancellationToken);
     }
 }
