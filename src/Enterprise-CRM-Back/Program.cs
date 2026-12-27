@@ -27,6 +27,11 @@ public class Program
         builder.Services.AddAntiforgery(options =>
         {
             options.HeaderName = "X-CSRF-TOKEN";
+            options.Cookie.Name = "__Host-EnterpriseCRM.Antiforgery";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.Path = "/";
         });
         builder.Services.AddCors(options =>
         {
