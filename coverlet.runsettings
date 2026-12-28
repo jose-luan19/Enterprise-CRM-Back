@@ -9,7 +9,7 @@
           <Include>
             [Application]*,
             [Domain]*,
-            [Enterprise-CRM-Back.API]*,
+            [Enterprise*]*,
             [Infrastructure]*
           </Include>
 
